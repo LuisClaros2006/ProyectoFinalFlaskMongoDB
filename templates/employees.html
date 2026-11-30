@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestión de Empleados</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5 mb-5">
+
+    <h1 class="text-center mb-2">
+        Sistema de Cafetería y Repostería
+    </h1>
+
+    <h3 class="text-center mb-4">
+        Gestión de Empleados
+    </h3>
+
+    <!-- Mensajes -->
+    <div
+        id="message"
+        class="alert d-none"
+        role="alert"
+    ></div>
+
+    <div class="row">
+
+        <!-- Formulario -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+
+                <div class="card-header">
+                    <h5 id="formTitle" class="mb-0">
+                        Registrar empleado
+                    </h5>
+                </div>
+
+                <div class="card-body">
+                    <form id="employeeForm">
+
+                        <label for="name" class="form-label">
+                            Nombre
+                        </label>
+                        <input
+                            type="text"
+                            id="name"
+                            class="form-control mb-3"
+                            maxlength="100"
+                            required
+                        >
+
+                        <label for="position" class="form-label">
+                            Cargo
+                        </label>
+                        <input
+                            type="text"
+                            id="position"
+                            class="form-control mb-3"
+                            maxlength="60"
+                            placeholder="Ej. Cajero"
+                            required
+                        >
+
+                        <label for="phone" class="form-label">
+                            Teléfono
+                        </label>
+                        <input
+                            type="tel"
+                            id="phone"
+                            class="form-control mb-3"
+                            maxlength="30"
+                        >
+
+                        <label for="email" class="form-label">
+                            Correo electrónico
+                        </label>
+                        <input
+                            type="email"
+                            id="email"
+                            class="form-control mb-3"
+                            maxlength="150"
+                        >
+
+                        <button
+                            type="submit"
+                            id="saveBtn"
+                            class="btn btn-primary"
+                        >
+                            Guardar
+                        </button>
+
+                        <button
+                            type="button"
+                            id="cancelBtn"
+                            class="btn btn-secondary d-none"
+                        >
+                            Cancelar
+                        </button>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Listado de empleados -->
+        <div class="col-lg-8">
+            <div class="card">
+
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        Empleados registrados
+                    </h5>
+                </div>
+
+                <div class="card-body">
+                    <div class="table-responsive">
+
+                        <table
+                            class="table table-striped table-bordered align-middle"
+                        >
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Cargo</th>
+                                    <th>Teléfono</th>
+                                    <th>Correo</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="employeesTable"></tbody>
+
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const API = "/employees";
+
+    const form = document.getElementById("employeeForm");
+    const table = document.getElementById("employeesTable");
+
+    const nameInput = document.getElementById("name");
+    const positionInput = document.getElementById("position");
+    const phoneInput = document.getElementById("phone");
+    const emailInput = document.getElementById("email");
+
+    const messageBox = document.getElementById("message");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const formTitle = document.getElementById("formTitle");
+
+    let editingId = null;
+
+    // Mostrar mensajes
+    function showMessage(text, success = true) {
+        messageBox.textContent = text;
+
+        messageBox.className = success
+            ? "alert alert-success"
+            : "alert alert-danger";
+    }
+
+    // Limpiar el formulario
+    function resetForm() {
+        form.reset();
+        editingId = null;
+
+        formTitle.textContent = "Registrar empleado";
+        saveBtn.textContent = "Guardar";
+
+        cancelBtn.classList.add("d-none");
+    }
+
+    // Solicitudes a Flask
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, options);
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error(
+                "El servidor no devolvió una respuesta JSON válida"
+            );
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Error en la solicitud"
+            );
+        }
+
+        return data;
+    }
+
+    // Crear celdas sin insertar HTML del usuario
+    function addCell(row, text) {
+        const cell = document.createElement("td");
+        cell.textContent = text;
+        row.appendChild(cell);
+        return cell;
+    }
+
+    // Consultar empleados
+    async function loadEmployees() {
+        try {
+            const employees = await apiRequest(API);
+
+            table.replaceChildren();
+
+            if (employees.length === 0) {
+                const row = document.createElement("tr");
+
+                const cell = addCell(
+                    row,
+                    "No hay empleados registrados"
+                );
+
+                cell.colSpan = 6;
+                table.appendChild(row);
+                return;
+            }
+
+            employees.forEach(employee => {
+                const row = document.createElement("tr");
+
+                addCell(row, employee.name);
+                addCell(row, employee.position);
+                addCell(row, employee.phone || "");
+                addCell(row, employee.email || "");
+
+                const statusCell = addCell(
+                    row,
+                    employee.status ? "Activo" : "Inactivo"
+                );
+
+                statusCell.className = employee.status
+                    ? "text-success"
+                    : "text-secondary";
+
+                const actions = document.createElement("td");
+
+                // Botón Editar
+                const editBtn = document.createElement("button");
+
+                editBtn.textContent = "Editar";
+                editBtn.className =
+                    "btn btn-primary btn-sm me-2 mb-1";
+
+                editBtn.addEventListener("click", () => {
+                    editingId = employee._id;
+
+                    nameInput.value = employee.name;
+                    positionInput.value = employee.position;
+                    phoneInput.value = employee.phone || "";
+                    emailInput.value = employee.email || "";
+
+                    formTitle.textContent = "Editar empleado";
+                    saveBtn.textContent = "Actualizar";
+
+                    cancelBtn.classList.remove("d-none");
+
+                    form.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+
+                    nameInput.focus();
+                });
+
+                actions.appendChild(editBtn);
+
+                // Botón Desactivar
+                if (employee.status) {
+                    const deactivateBtn =
+                        document.createElement("button");
+
+                    deactivateBtn.textContent = "Desactivar";
+
+                    deactivateBtn.className =
+                        "btn btn-danger btn-sm mb-1";
+
+                    deactivateBtn.addEventListener(
+                        "click",
+                        async () => {
+                            const confirmed = confirm(
+                                "¿Deseas desactivar este empleado?"
+                            );
+
+                            if (!confirmed) {
+                                return;
+                            }
+
+                            try {
+                                deactivateBtn.disabled = true;
+
+                                await apiRequest(
+                                    `${API}/deactivate/${employee._id}`,
+                                    { method: "PUT" }
+                                );
+
+                                showMessage(
+                                    "Empleado desactivado correctamente"
+                                );
+
+                                resetForm();
+                                await loadEmployees();
+
+                            } catch (error) {
+                                showMessage(
+                                    error.message,
+                                    false
+                                );
+
+                                deactivateBtn.disabled = false;
+                            }
+                        }
+                    );
+
+                    actions.appendChild(deactivateBtn);
+                }
+
+                row.appendChild(actions);
+                table.appendChild(row);
+            });
+
+        } catch (error) {
+            showMessage(error.message, false);
+        }
+    }
+
+    // Registrar o actualizar empleado
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const data = {
+            name: nameInput.value.trim(),
+            position: positionInput.value.trim(),
+            phone: phoneInput.value.trim(),
+            email: emailInput.value.trim()
+        };
+
+        if (!data.name) {
+            showMessage(
+                "El nombre del empleado es obligatorio",
+                false
+            );
+            return;
+        }
+
+        if (!data.position) {
+            showMessage(
+                "El cargo del empleado es obligatorio",
+                false
+            );
+            return;
+        }
+
+        const url = editingId
+            ? `${API}/edit/${editingId}`
+            : API;
+
+        const method = editingId ? "PUT" : "POST";
+
+        try {
+            saveBtn.disabled = true;
+
+            const result = await apiRequest(url, {
+                method: method,
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            showMessage(result.message);
+
+            resetForm();
+            await loadEmployees();
+
+        } catch (error) {
+            showMessage(error.message, false);
+        } finally {
+            saveBtn.disabled = false;
+        }
+    });
+
+    // Cancelar edición
+    cancelBtn.addEventListener("click", resetForm);
+
+    // Cargar empleados al abrir la página
+    loadEmployees();
+</script>
+
+</body>
+</html>
