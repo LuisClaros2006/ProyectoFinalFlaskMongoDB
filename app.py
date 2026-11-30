@@ -3,6 +3,7 @@ from flask import Flask
 from routes.categories import categories_bp
 from routes.products import products_bp
 from routes.customers import customers_bp
+from routes.employees import employees_bp
 
 app = Flask(__name__)
 
@@ -10,6 +11,7 @@ app = Flask(__name__)
 app.register_blueprint(categories_bp)
 app.register_blueprint(products_bp)
 app.register_blueprint(customers_bp)
+app.register_blueprint(employees_bp)
 
 @app.route('/')
 def home():
