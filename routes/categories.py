@@ -13,6 +13,7 @@ categories_bp = Blueprint(
 
 db = dbConnection()
 categories = db['categories']
+products = db['products']
 
 
 # Registrar una categoría
@@ -149,9 +150,9 @@ def editCategory(category_id):
         'message': 'Categoría actualizada correctamente'
     }), 200
 
-# Desactivar una categoría
-@categories_bp.route('/deactivate/<string:category_id>', methods=['PUT'])
-def deactivateCategory(category_id):
+# Eliminar físicamente una categoría
+@categories_bp.route('/delete/<string:category_id>', methods=['DELETE'])
+def deleteCategory(category_id):
     try:
         object_id = ObjectId(category_id)
     except (InvalidId, TypeError):
@@ -167,20 +168,30 @@ def deactivateCategory(category_id):
             'message': 'Categoría no encontrada'
         }), 404
 
-    # Verificar si ya está desactivada
-    if category.get('status') is False:
-        return jsonify({
-            'message': 'La categoría ya está desactivada'
-        }), 400
+    # Impedir la eliminación si existen productos asociados
+    related_products = products.count_documents({
+        'category_id': object_id
+    })
 
-    # Cambiar únicamente su estado
-    categories.update_one(
-        {'_id': object_id},
-        {'$set': {'status': False}}
-    )
+    if related_products > 0:
+        return jsonify({
+            'message': (
+                'No se puede eliminar la categoría: tiene '
+                f'{related_products} producto(s) asociado(s). '
+                'Elimine o reasigne esos productos primero.'
+            )
+        }), 409
+
+    # Eliminación física del documento
+    result = categories.delete_one({'_id': object_id})
+
+    if result.deleted_count != 1:
+        return jsonify({
+            'message': 'La categoría no pudo eliminarse'
+        }), 409
 
     return jsonify({
-        'message': 'Categoría desactivada correctamente'
+        'message': 'Categoría eliminada correctamente'
     }), 200
 
 # Mostrar la interfaz de categorías

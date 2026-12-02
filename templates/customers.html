@@ -260,51 +260,52 @@
 
                 actions.appendChild(editBtn);
 
-                // Desactivar cliente
-                if (customer.status) {
-                    const deactivateBtn =
-                        document.createElement("button");
+                // Borrar cliente
+                const deleteBtn =
+                    document.createElement("button");
 
-                    deactivateBtn.textContent = "Desactivar";
+                deleteBtn.textContent = "Borrar";
 
-                    deactivateBtn.className =
-                        "btn btn-danger btn-sm mb-1";
+                deleteBtn.className =
+                    "btn btn-danger btn-sm mb-1";
 
-                    deactivateBtn.addEventListener(
-                        "click",
-                        async () => {
-                            const confirmed = confirm(
-                                "¿Deseas desactivar este cliente?"
+                deleteBtn.addEventListener(
+                    "click",
+                    async () => {
+                        const confirmed = confirm(
+                            "¿Deseas eliminar permanentemente este " +
+                            "cliente? Esta acción no se puede deshacer."
+                        );
+
+                        if (!confirmed) {
+                            return;
+                        }
+
+                        try {
+                            deleteBtn.disabled = true;
+
+                            const result = await apiRequest(
+                                `${API}/delete/${customer._id}`,
+                                { method: "DELETE" }
                             );
 
-                            if (!confirmed) {
-                                return;
-                            }
+                            showMessage(result.message);
 
-                            try {
-                                await apiRequest(
-                                    `${API}/deactivate/${customer._id}`,
-                                    { method: "PUT" }
-                                );
+                            resetForm();
+                            await loadCustomers();
 
-                                showMessage(
-                                    "Cliente desactivado correctamente"
-                                );
+                        } catch (error) {
+                            showMessage(
+                                error.message,
+                                false
+                            );
 
-                                resetForm();
-                                await loadCustomers();
-
-                            } catch (error) {
-                                showMessage(
-                                    error.message,
-                                    false
-                                );
-                            }
+                            deleteBtn.disabled = false;
                         }
-                    );
+                    }
+                );
 
-                    actions.appendChild(deactivateBtn);
-                }
+                actions.appendChild(deleteBtn);
 
                 row.appendChild(actions);
                 table.appendChild(row);

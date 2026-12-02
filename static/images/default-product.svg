@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Producto de cafeteria sin imagen disponible">
+    <rect width="400" height="300" fill="#f6f1ea"/>
+    <circle cx="200" cy="150" r="104" fill="#eadfce"/>
+
+    <!-- Vapor -->
+    <path d="M165 118 q-13 -19 0 -36" fill="none" stroke="#b99d80" stroke-width="5" stroke-linecap="round"/>
+    <path d="M192 114 q-13 -21 0 -40" fill="none" stroke="#b99d80" stroke-width="5" stroke-linecap="round"/>
+    <path d="M219 118 q-13 -19 0 -36" fill="none" stroke="#b99d80" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Plato -->
+    <ellipse cx="196" cy="238" rx="108" ry="18" fill="#d9c3a5"/>
+    <ellipse cx="196" cy="234" rx="108" ry="18" fill="#e7d8c3"/>
+
+    <!-- Taza -->
+    <path d="M121 152 h150 l-17 66 a30 30 0 0 1 -29 23 h-58 a30 30 0 0 1 -29 -23 z"
+          fill="#ffffff" stroke="#6f4e37" stroke-width="6" stroke-linejoin="round"/>
+    <ellipse cx="196" cy="152" rx="75" ry="14" fill="#6f4e37"/>
+    <ellipse cx="196" cy="152" rx="61" ry="9" fill="#8a6247"/>
+
+    <!-- Asa -->
+    <path d="M271 168 h16 a27 27 0 0 1 0 54 h-13"
+          fill="none" stroke="#6f4e37" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- Detalle del plato -->
+    <path d="M150 238 h92" stroke="#cbb69b" stroke-width="4" stroke-linecap="round"/>
+</svg>

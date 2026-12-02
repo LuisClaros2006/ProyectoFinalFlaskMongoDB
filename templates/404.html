@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Página no encontrada{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+
+    <h1 class="display-5">404</h1>
+
+    <p class="lead">
+        La página o el registro solicitado no existe.
+    </p>
+
+    <a
+        href="{{ url_for('products.productsList') }}"
+        class="btn btn-primary"
+    >
+        Ir a productos
+    </a>
+
+    <a
+        href="{{ url_for('general.generalView') }}"
+        class="btn btn-outline-secondary"
+    >
+        Panel principal
+    </a>
+</div>
+{% endblock %}

@@ -14,6 +14,7 @@ employees_bp = Blueprint(
 
 db = dbConnection()
 employees = db['employees']
+sales = db['sales']
 
 
 # Validar los datos del empleado
@@ -166,9 +167,9 @@ def editEmployee(employee_id):
         'message': 'Empleado actualizado correctamente'
     }), 200
 
-# Desactivar un empleado
-@employees_bp.route('/deactivate/<string:employee_id>', methods=['PUT'])
-def deactivateEmployee(employee_id):
+# Eliminar físicamente un empleado
+@employees_bp.route('/delete/<string:employee_id>', methods=['DELETE'])
+def deleteEmployee(employee_id):
     try:
         object_id = ObjectId(employee_id)
     except (InvalidId, TypeError):
@@ -184,20 +185,36 @@ def deactivateEmployee(employee_id):
             'message': 'Empleado no encontrado'
         }), 404
 
-    # Verificar si ya está desactivado
-    if employee.get('status') is False:
-        return jsonify({
-            'message': 'El empleado ya está desactivado'
-        }), 400
+    # Verificar que las ventas históricas conserven el nombre
+    missing_history = sales.count_documents({
+        'employee_id': object_id,
+        '$or': [
+            {'employee_name': {'$exists': False}},
+            {'employee_name': None},
+            {'employee_name': ''}
+        ]
+    })
 
-    # Cambiar únicamente el estado
-    employees.update_one(
-        {'_id': object_id},
-        {'$set': {'status': False}}
-    )
+    if missing_history > 0:
+        return jsonify({
+            'message': (
+                'No se puede eliminar el empleado: '
+                f'{missing_history} venta(s) histórica(s) todavía no '
+                'guardan su nombre. Ejecute la migración de nombres '
+                'históricos antes de borrar empleados.'
+            )
+        }), 409
+
+    # Eliminación física del documento
+    result = employees.delete_one({'_id': object_id})
+
+    if result.deleted_count != 1:
+        return jsonify({
+            'message': 'El empleado no pudo eliminarse'
+        }), 409
 
     return jsonify({
-        'message': 'Empleado desactivado correctamente'
+        'message': 'Empleado eliminado correctamente'
     }), 200
 
 # Mostrar la interfaz de empleados

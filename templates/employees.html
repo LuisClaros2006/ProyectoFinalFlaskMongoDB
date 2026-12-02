@@ -287,55 +287,52 @@
 
                 actions.appendChild(editBtn);
 
-                // Botón Desactivar
-                if (employee.status) {
-                    const deactivateBtn =
-                        document.createElement("button");
+                // Botón Borrar
+                const deleteBtn =
+                    document.createElement("button");
 
-                    deactivateBtn.textContent = "Desactivar";
+                deleteBtn.textContent = "Borrar";
 
-                    deactivateBtn.className =
-                        "btn btn-danger btn-sm mb-1";
+                deleteBtn.className =
+                    "btn btn-danger btn-sm mb-1";
 
-                    deactivateBtn.addEventListener(
-                        "click",
-                        async () => {
-                            const confirmed = confirm(
-                                "¿Deseas desactivar este empleado?"
+                deleteBtn.addEventListener(
+                    "click",
+                    async () => {
+                        const confirmed = confirm(
+                            "¿Deseas eliminar permanentemente este " +
+                            "empleado? Esta acción no se puede deshacer."
+                        );
+
+                        if (!confirmed) {
+                            return;
+                        }
+
+                        try {
+                            deleteBtn.disabled = true;
+
+                            const result = await apiRequest(
+                                `${API}/delete/${employee._id}`,
+                                { method: "DELETE" }
                             );
 
-                            if (!confirmed) {
-                                return;
-                            }
+                            showMessage(result.message);
 
-                            try {
-                                deactivateBtn.disabled = true;
+                            resetForm();
+                            await loadEmployees();
 
-                                await apiRequest(
-                                    `${API}/deactivate/${employee._id}`,
-                                    { method: "PUT" }
-                                );
+                        } catch (error) {
+                            showMessage(
+                                error.message,
+                                false
+                            );
 
-                                showMessage(
-                                    "Empleado desactivado correctamente"
-                                );
-
-                                resetForm();
-                                await loadEmployees();
-
-                            } catch (error) {
-                                showMessage(
-                                    error.message,
-                                    false
-                                );
-
-                                deactivateBtn.disabled = false;
-                            }
+                            deleteBtn.disabled = false;
                         }
-                    );
+                    }
+                );
 
-                    actions.appendChild(deactivateBtn);
-                }
+                actions.appendChild(deleteBtn);
 
                 row.appendChild(actions);
                 table.appendChild(row);
