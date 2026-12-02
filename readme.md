@@ -64,3 +64,6 @@ La gestión de productos incluye las siguientes vistas:
 - `/products/<id>` — Consultar producto.
 - `/products/<id>/edit` — Editar producto.
 - `/products/<id>/delete` — Eliminar producto.
+
+VIDEO:
+https://drive.google.com/file/d/1ZqGYO1ruNpGb8KHYQphVta9AX1W5plts/view?usp=sharing
