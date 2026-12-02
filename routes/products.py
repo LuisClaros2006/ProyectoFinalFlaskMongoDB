@@ -1,11 +1,23 @@
-from flask import Blueprint, request, jsonify, render_template
-from bson import ObjectId
+from flask import Blueprint, request, render_template, redirect
+from flask import url_for, flash, abort
 from bson.errors import InvalidId
-from decimal import Decimal, InvalidOperation
+from decimal import InvalidOperation
 import re
 
 from database import dbConnection
 from models.product import Product
+from routes.product_helpers import (
+    buildProductQuery,
+    buildProductView,
+    countCompletedSalesForProduct,
+    decimalToText,
+    deleteProductSafely,
+    parseFilters,
+    parseObjectId,
+    validateProductData,
+    ProductDeletionError
+)
+
 
 products_bp = Blueprint(
     'products',
@@ -16,303 +28,384 @@ products_bp = Blueprint(
 db = dbConnection()
 products = db['products']
 categories = db['categories']
+sales = db['sales']
+
+DEFAULT_IMAGE = 'images/default-product.svg'
+
+FORM_FIELDS = (
+    'name',
+    'description',
+    'category_id',
+    'price',
+    'stock',
+    'image_url'
+)
 
 
-# Registrar un producto
-@products_bp.route('', methods=['POST'])
-def addProduct():
-    data = request.get_json(silent=True)
+# Consultar los nombres de las categorías en una sola operación
+def loadCategoryNames():
+    return {
+        str(category['_id']): category['name']
+        for category in categories.find({}, {'name': 1})
+    }
 
-    if not isinstance(data, dict):
-        return jsonify({
-            'message': 'Se requiere un objeto JSON'
-        }), 400
 
-    name = data.get('name', '')
-    description = data.get('description', '')
-    category_id = data.get('category_id')
-    price = data.get('price')
-    stock = data.get('stock')
+# Consultar las categorías disponibles para los formularios
+def loadCategoryOptions():
+    return list(categories.find().sort('name', 1))
 
-    # Validar nombre
-    if not isinstance(name, str) or not name.strip():
-        return jsonify({
-            'message': 'El nombre es obligatorio'
-        }), 400
 
-    name = name.strip()
+# Leer los valores enviados por el formulario
+def readFormValues(form):
+    return {
+        field: (form.get(field) or '')
+        for field in FORM_FIELDS
+    }
 
-    # Validar descripción
-    if not isinstance(description, str):
-        return jsonify({
-            'message': 'La descripción debe ser texto'
-        }), 400
 
-    description = description.strip()
-
-    # Validar categoría
-    try:
-        category_object_id = ObjectId(category_id)
-    except (InvalidId, TypeError):
-        return jsonify({
-            'message': 'ID de categoría inválido'
-        }), 400
+# Verificar la categoría seleccionada
+def validateCategoryReference(values, errors):
+    if 'category_id' not in values:
+        return
 
     category = categories.find_one({
-        '_id': category_object_id,
-        'status': True
+        '_id': values['category_id']
     })
 
     if not category:
-        return jsonify({
-            'message': 'La categoría no existe o está inactiva'
-        }), 400
+        errors['category_id'] = 'La categoría seleccionada no existe'
 
-    # Validar precio
-    try:
-        price = Decimal(str(price))
-    except (InvalidOperation, TypeError, ValueError):
-        return jsonify({
-            'message': 'El precio debe ser numérico'
-        }), 400
 
-    if not price.is_finite() or price < 0:
-        return jsonify({
-            'message': 'El precio debe ser válido y no negativo'
-        }), 400
+# Verificar que el nombre no esté repetido
+def validateUniqueName(values, errors, product_id=None):
+    if 'name' not in values:
+        return
 
-    if price.as_tuple().exponent < -2:
-        return jsonify({
-            'message': 'El precio admite máximo 2 decimales'
-        }), 400
-
-    # Validar stock
-    if type(stock) is not int or stock < 0:
-        return jsonify({
-            'message': 'El stock debe ser un entero no negativo'
-        }), 400
-
-    # Evitar nombres duplicados
-    existing = products.find_one({
+    query = {
         'name': {
-            '$regex': '^' + re.escape(name) + '$',
+            '$regex': '^' + re.escape(values['name']) + '$',
             '$options': 'i'
         }
-    })
+    }
 
-    if existing:
-        return jsonify({
-            'message': 'El producto ya existe'
-        }), 409
+    if product_id is not None:
+        query['_id'] = {'$ne': product_id}
 
-    # Crear y registrar producto
+    if products.find_one(query):
+        errors['name'] = 'Ya existe un producto con ese nombre'
+
+
+# Mostrar el listado con filtros combinados
+@products_bp.route('', methods=['GET'])
+def productsList():
+    values, filters, error = parseFilters(request.args)
+
+    query = buildProductQuery(values)
+    category_names = loadCategoryNames()
+
+    result = [
+        buildProductView(product, category_names)
+        for product in products.find(query).sort('name', 1)
+    ]
+
+    return render_template(
+        'products.html',
+        products=result,
+        categories=loadCategoryOptions(),
+        filters=filters,
+        error=error,
+        default_image=DEFAULT_IMAGE
+    )
+
+
+# Mostrar el formulario de registro
+@products_bp.route('/new', methods=['GET'])
+def productsNewView():
+    return render_template(
+        'products_form.html',
+        mode='new',
+        title='Registrar producto',
+        form_action=url_for('products.createProduct'),
+        form_values={field: '' for field in FORM_FIELDS},
+        errors={},
+        categories=loadCategoryOptions(),
+        current_image='',
+        default_image=DEFAULT_IMAGE,
+        cancel_url=url_for('products.productsList')
+    )
+
+
+# Registrar un producto desde el formulario
+@products_bp.route('/new', methods=['POST'])
+def createProduct():
+    values, errors = validateProductData(request.form)
+
+    validateCategoryReference(values, errors)
+    validateUniqueName(values, errors)
+
+    if errors:
+        return render_template(
+            'products_form.html',
+            mode='new',
+            title='Registrar producto',
+            form_action=url_for('products.createProduct'),
+            form_values=readFormValues(request.form),
+            errors=errors,
+            categories=loadCategoryOptions(),
+            current_image=(request.form.get('image_url') or '').strip(),
+            default_image=DEFAULT_IMAGE,
+            cancel_url=url_for('products.productsList')
+        ), 400
+
     try:
         product = Product(
-            name,
-            description,
-            category_object_id,
-            price,
-            stock
+            values['name'],
+            values['description'],
+            values['category_id'],
+            values['price'],
+            values['stock'],
+            True,
+            values['image_url']
         )
 
-        result = products.insert_one(
-            product.toDBCollection()
-        )
+        products.insert_one(product.toDBCollection())
+
     except (InvalidOperation, ValueError):
-        return jsonify({
-            'message': 'El precio no puede almacenarse'
-        }), 400
+        errors['price'] = 'El precio no puede almacenarse'
 
-    return jsonify({
-        'message': 'Producto registrado correctamente',
-        'id': str(result.inserted_id)
-    }), 201
+        return render_template(
+            'products_form.html',
+            mode='new',
+            title='Registrar producto',
+            form_action=url_for('products.createProduct'),
+            form_values=readFormValues(request.form),
+            errors=errors,
+            categories=loadCategoryOptions(),
+            current_image=(request.form.get('image_url') or '').strip(),
+            default_image=DEFAULT_IMAGE,
+            cancel_url=url_for('products.productsList')
+        ), 400
 
-# Consultar los productos
-@products_bp.route('', methods=['GET'])
-def getProducts():
-    result = []
+    flash('Producto registrado correctamente', 'success')
 
-    for product in products.find():
-        category = categories.find_one({
-            '_id': product['category_id']
-        })
+    return redirect(url_for('products.productsList'))
 
-        result.append({
-            '_id': str(product['_id']),
-            'name': product['name'],
-            'description': product.get('description', ''),
-            'category_id': str(product['category_id']),
-            'category_name': category['name'] if category else None,
-            'price': str(product['price'].to_decimal()),
-            'stock': product['stock'],
-            'status': product.get('status', True)
-        })
 
-    return jsonify(result), 200
+# Mostrar el detalle de un producto
+@products_bp.route('/<string:product_id>', methods=['GET'])
+def productDetailView(product_id):
+    object_id = parseObjectId(product_id)
 
-# Actualizar un producto
-@products_bp.route('/edit/<string:product_id>', methods=['PUT'])
-def editProduct(product_id):
-    try:
-        object_id = ObjectId(product_id)
-    except (InvalidId, TypeError):
-        return jsonify({
-            'message': 'ID de producto inválido'
-        }), 400
+    if object_id is None:
+        abort(404)
 
-    # Verificar que el producto exista
-    product = products.find_one({'_id': object_id})
+    document = products.find_one({'_id': object_id})
 
-    if not product:
-        return jsonify({
-            'message': 'Producto no encontrado'
-        }), 404
+    if not document:
+        abort(404)
 
-    data = request.get_json(silent=True)
+    product = buildProductView(document, loadCategoryNames())
 
-    if not isinstance(data, dict):
-        return jsonify({
-            'message': 'Se requiere un objeto JSON'
-        }), 400
+    return render_template(
+        'products_detail.html',
+        product=product,
+        default_image=DEFAULT_IMAGE
+    )
 
-    name = data.get('name', '')
-    description = data.get('description', '')
-    category_id = data.get('category_id')
-    price = data.get('price')
-    stock = data.get('stock')
 
-    # Validar nombre
-    if not isinstance(name, str) or not name.strip():
-        return jsonify({
-            'message': 'El nombre es obligatorio'
-        }), 400
+# Mostrar el formulario de edición
+@products_bp.route('/<string:product_id>/edit', methods=['GET'])
+def productEditView(product_id):
+    object_id = parseObjectId(product_id)
 
-    name = name.strip()
+    if object_id is None:
+        abort(404)
 
-    # Validar descripción
-    if not isinstance(description, str):
-        return jsonify({
-            'message': 'La descripción debe ser texto'
-        }), 400
+    document = products.find_one({'_id': object_id})
 
-    description = description.strip()
+    if not document:
+        abort(404)
 
-    # Validar referencia de categoría
-    try:
-        category_object_id = ObjectId(category_id)
-    except (InvalidId, TypeError):
-        return jsonify({
-            'message': 'ID de categoría inválido'
-        }), 400
+    product = buildProductView(document, loadCategoryNames())
 
-    category = categories.find_one({
-        '_id': category_object_id,
-        'status': True
-    })
+    form_values = {
+        'name': document.get('name', ''),
+        'description': document.get('description', ''),
+        'category_id': str(document.get('category_id')),
+        'price': decimalToText(document.get('price')),
+        'stock': str(document.get('stock', 0)),
+        'image_url': document.get('image_url', '') or ''
+    }
 
-    if not category:
-        return jsonify({
-            'message': 'La categoría no existe o está inactiva'
-        }), 400
+    return render_template(
+        'products_form.html',
+        mode='edit',
+        title='Editar producto',
+        form_action=url_for(
+            'products.updateProduct',
+            product_id=product['_id']
+        ),
+        form_values=form_values,
+        errors={},
+        categories=loadCategoryOptions(),
+        current_image=form_values['image_url'],
+        default_image=DEFAULT_IMAGE,
+        cancel_url=url_for(
+            'products.productDetailView',
+            product_id=product['_id']
+        )
+    )
 
-    # Validar precio
-    try:
-        price = Decimal(str(price))
-    except (InvalidOperation, TypeError, ValueError):
-        return jsonify({
-            'message': 'El precio debe ser numérico'
-        }), 400
 
-    if not price.is_finite() or price < 0:
-        return jsonify({
-            'message': 'El precio debe ser válido y no negativo'
-        }), 400
+# Actualizar un producto desde el formulario
+@products_bp.route('/<string:product_id>/edit', methods=['POST'])
+def updateProduct(product_id):
+    object_id = parseObjectId(product_id)
 
-    if price.as_tuple().exponent < -2:
-        return jsonify({
-            'message': 'El precio admite máximo 2 decimales'
-        }), 400
+    if object_id is None:
+        abort(404)
 
-    # Validar stock
-    if type(stock) is not int or stock < 0:
-        return jsonify({
-            'message': 'El stock debe ser un entero no negativo'
-        }), 400
+    document = products.find_one({'_id': object_id})
 
-    # Evitar nombres duplicados
-    existing = products.find_one({
-        'name': {
-            '$regex': '^' + re.escape(name) + '$',
-            '$options': 'i'
-        },
-        '_id': {'$ne': object_id}
-    })
+    if not document:
+        abort(404)
 
-    if existing:
-        return jsonify({
-            'message': 'Ya existe otro producto con ese nombre'
-        }), 409
+    values, errors = validateProductData(request.form)
 
-    # Actualizar el producto
+    validateCategoryReference(values, errors)
+    validateUniqueName(values, errors, object_id)
+
+    if errors:
+        return render_template(
+            'products_form.html',
+            mode='edit',
+            title='Editar producto',
+            form_action=url_for(
+                'products.updateProduct',
+                product_id=product_id
+            ),
+            form_values=readFormValues(request.form),
+            errors=errors,
+            categories=loadCategoryOptions(),
+            current_image=(request.form.get('image_url') or '').strip(),
+            default_image=DEFAULT_IMAGE,
+            cancel_url=url_for(
+                'products.productDetailView',
+                product_id=product_id
+            )
+        ), 400
+
     try:
         updated_product = Product(
-            name,
-            description,
-            category_object_id,
-            price,
-            stock,
-            product.get('status', True)
+            values['name'],
+            values['description'],
+            values['category_id'],
+            values['price'],
+            values['stock'],
+            document.get('status', True),
+            values['image_url']
         )
 
         products.update_one(
             {'_id': object_id},
             {'$set': updated_product.toDBCollection()}
         )
+
     except (InvalidOperation, ValueError):
-        return jsonify({
-            'message': 'El precio no puede almacenarse'
-        }), 400
+        errors['price'] = 'El precio no puede almacenarse'
 
-    return jsonify({
-        'message': 'Producto actualizado correctamente'
-    }), 200
+        return render_template(
+            'products_form.html',
+            mode='edit',
+            title='Editar producto',
+            form_action=url_for(
+                'products.updateProduct',
+                product_id=product_id
+            ),
+            form_values=readFormValues(request.form),
+            errors=errors,
+            categories=loadCategoryOptions(),
+            current_image=(request.form.get('image_url') or '').strip(),
+            default_image=DEFAULT_IMAGE,
+            cancel_url=url_for(
+                'products.productDetailView',
+                product_id=product_id
+            )
+        ), 400
 
-# Desactivar un producto
-@products_bp.route('/deactivate/<string:product_id>', methods=['PUT'])
-def deactivateProduct(product_id):
-    try:
-        object_id = ObjectId(product_id)
-    except (InvalidId, TypeError):
-        return jsonify({
-            'message': 'ID de producto inválido'
-        }), 400
+    flash('Producto actualizado correctamente', 'success')
 
-    # Buscar el producto
-    product = products.find_one({'_id': object_id})
+    return redirect(url_for(
+        'products.productDetailView',
+        product_id=product_id
+    ))
 
-    if not product:
-        return jsonify({
-            'message': 'Producto no encontrado'
-        }), 404
 
-    # Verificar si ya está desactivado
-    if product.get('status') is False:
-        return jsonify({
-            'message': 'El producto ya está desactivado'
-        }), 400
+# Mostrar la confirmación de eliminación
+@products_bp.route('/<string:product_id>/delete', methods=['GET'])
+def productDeleteView(product_id):
+    object_id = parseObjectId(product_id)
 
-    # Cambiar únicamente su estado
-    products.update_one(
-        {'_id': object_id},
-        {'$set': {'status': False}}
+    if object_id is None:
+        abort(404)
+
+    document = products.find_one({'_id': object_id})
+
+    if not document:
+        abort(404)
+
+    product = buildProductView(document, loadCategoryNames())
+
+    pending_sales = countCompletedSalesForProduct(
+        sales,
+        object_id
     )
 
-    return jsonify({
-        'message': 'Producto desactivado correctamente'
-    }), 200
+    cancelled_sales = sales.count_documents({
+        'status': 'CANCELLED',
+        'items.product_id': object_id
+    })
 
-# Mostrar la interfaz de productos
+    return render_template(
+        'products_delete.html',
+        product=product,
+        pending_sales=pending_sales,
+        cancelled_sales=cancelled_sales,
+        default_image=DEFAULT_IMAGE
+    )
+
+
+# Eliminar físicamente un producto
+@products_bp.route('/<string:product_id>/delete', methods=['POST'])
+def deleteProduct(product_id):
+    object_id = parseObjectId(product_id)
+
+    if object_id is None:
+        abort(404)
+
+    try:
+        deleteProductSafely(db, object_id)
+
+    except ProductDeletionError as error:
+        flash(str(error), 'error')
+
+        if error.status_code == 404:
+            return redirect(url_for('products.productsList'))
+
+        return redirect(url_for(
+            'products.productDeleteView',
+            product_id=product_id
+        ))
+
+    except InvalidId:
+        abort(404)
+
+    flash('Producto eliminado correctamente', 'success')
+
+    return redirect(url_for('products.productsList'))
+
+
+# Compatibilidad con el enlace anterior del panel principal
 @products_bp.route('/view', methods=['GET'])
 def productsView():
-    return render_template('products.html')
+    return redirect(url_for('products.productsList'))

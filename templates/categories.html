@@ -210,40 +210,39 @@
 
                     actions.appendChild(editBtn);
 
-                    if (category.status) {
-                        const deactivateBtn =
-                            document.createElement("button");
+                    const deleteBtn =
+                        document.createElement("button");
 
-                        deactivateBtn.textContent = "Desactivar";
-                        deactivateBtn.className =
-                            "btn btn-danger btn-sm";
+                    deleteBtn.textContent = "Borrar";
+                    deleteBtn.className = "btn btn-danger btn-sm";
 
-                        deactivateBtn.addEventListener("click", async () => {
-                            if (!confirm(
-                                "¿Deseas desactivar esta categoría?"
-                            )) {
-                                return;
-                            }
+                    deleteBtn.addEventListener("click", async () => {
+                        if (!confirm(
+                            "¿Deseas eliminar permanentemente esta " +
+                            "categoría? Esta acción no se puede deshacer."
+                        )) {
+                            return;
+                        }
 
-                            try {
-                                await apiRequest(
-                                    `${API}/deactivate/${category._id}`,
-                                    { method: "PUT" }
-                                );
+                        try {
+                            deleteBtn.disabled = true;
 
-                                showMessage(
-                                    "Categoría desactivada correctamente"
-                                );
+                            const result = await apiRequest(
+                                `${API}/delete/${category._id}`,
+                                { method: "DELETE" }
+                            );
 
-                                resetForm();
-                                await loadCategories();
-                            } catch (error) {
-                                showMessage(error.message, false);
-                            }
-                        });
+                            showMessage(result.message);
 
-                        actions.appendChild(deactivateBtn);
-                    }
+                            resetForm();
+                            await loadCategories();
+                        } catch (error) {
+                            showMessage(error.message, false);
+                            deleteBtn.disabled = false;
+                        }
+                    });
+
+                    actions.appendChild(deleteBtn);
 
                     row.appendChild(actions);
                     table.appendChild(row);

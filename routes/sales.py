@@ -9,6 +9,7 @@ from datetime import timezone
 
 from database import dbConnection
 from models.sale import Sale
+from routes.product_helpers import decimalToText
 
 
 sales_bp = Blueprint(
@@ -150,7 +151,12 @@ def addSale():
                         'El empleado no existe o está inactivo'
                     )
 
+                # Conservar el nombre histórico del empleado
+                employee_name = employee['name']
+
                 # Verificar cliente, si fue seleccionado
+                customer_name = 'Consumidor final'
+
                 if customer_id is not None:
                     customer = customers.find_one(
                         {
@@ -164,6 +170,9 @@ def addSale():
                         raise SaleValidationError(
                             'El cliente no existe o está inactivo'
                         )
+
+                    # Conservar el nombre histórico del cliente
+                    customer_name = customer['name']
 
                 sale_items = []
                 total = Decimal('0.00')
@@ -246,7 +255,9 @@ def addSale():
                     employee_id=employee_id,
                     customer_id=customer_id,
                     items=sale_items,
-                    total=total
+                    total=total,
+                    employee_name=employee_name,
+                    customer_name=customer_name
                 )
 
                 # Registrar dentro de la misma transacción
@@ -309,32 +320,37 @@ def getSales():
 
     for sale in sale_documents:
 
-        # Consultar nombre del empleado
-        employee = employees.find_one({
-            '_id': sale['employee_id']
-        })
+        # Recuperar el nombre histórico del empleado
+        employee_name = sale.get('employee_name')
 
-        employee_name = (
-            employee['name']
-            if employee
-            else 'Empleado no disponible'
-        )
+        if not employee_name:
+            employee = employees.find_one({
+                '_id': sale.get('employee_id')
+            })
+
+            employee_name = (
+                employee['name']
+                if employee
+                else 'Empleado no disponible'
+            )
 
         # Consultar cliente opcional
         customer_id = sale.get('customer_id')
+        customer_name = sale.get('customer_name')
 
-        if customer_id is None:
-            customer_name = 'Consumidor final'
-        else:
-            customer = customers.find_one({
-                '_id': customer_id
-            })
+        if not customer_name:
+            if customer_id is None:
+                customer_name = 'Consumidor final'
+            else:
+                customer = customers.find_one({
+                    '_id': customer_id
+                })
 
-            customer_name = (
-                customer['name']
-                if customer
-                else 'Cliente no disponible'
-            )
+                customer_name = (
+                    customer['name']
+                    if customer
+                    else 'Cliente no disponible'
+                )
 
         # Preparar detalle de productos
         sale_items = []
@@ -344,11 +360,11 @@ def getSales():
                 'product_id': str(item['product_id']),
                 'product_name': item['product_name'],
                 'quantity': item['quantity'],
-                'unit_price': str(
-                    item['unit_price'].to_decimal()
+                'unit_price': decimalToText(
+                    item.get('unit_price')
                 ),
-                'subtotal': str(
-                    item['subtotal'].to_decimal()
+                'subtotal': decimalToText(
+                    item.get('subtotal')
                 )
             })
 
@@ -372,9 +388,7 @@ def getSales():
             ),
             'customer_name': customer_name,
             'items': sale_items,
-            'total': str(
-                sale['total'].to_decimal()
-            ),
+            'total': decimalToText(sale.get('total')),
             'date': sale_date.isoformat(),
             'status': sale.get('status', 'COMPLETED')
         })
@@ -464,8 +478,9 @@ def cancelSale(sale_id):
 
                     if result.matched_count != 1:
                         raise SaleValidationError(
-                            'No se encontró uno de los productos '
-                            'de la venta',
+                            'No se encontró uno de los productos de la '
+                            'venta. La venta no se canceló y el stock no '
+                            'fue modificado.',
                             409
                         )
 

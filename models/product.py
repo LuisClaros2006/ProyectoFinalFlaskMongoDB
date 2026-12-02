@@ -9,7 +9,8 @@ class Product:
         category_id,
         price,
         stock,
-        status=True
+        status=True,
+        image_url=""
     ):
         self.name = name
         self.description = description
@@ -17,6 +18,7 @@ class Product:
         self.price = Decimal128(str(price))
         self.stock = stock
         self.status = status
+        self.image_url = image_url
 
     def toDBCollection(self):
         return {
@@ -25,5 +27,6 @@ class Product:
             'category_id': self.category_id,
             'price': self.price,
             'stock': self.stock,
-            'status': self.status
+            'status': self.status,
+            'image_url': self.image_url
         }

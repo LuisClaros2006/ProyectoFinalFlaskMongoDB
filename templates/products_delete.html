@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar producto{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+
+    <h1 class="h3 mb-0">Eliminar producto</h1>
+
+    <a
+        href="{{ url_for('products.productDetailView', product_id=product._id) }}"
+        class="btn btn-outline-secondary"
+    >
+        Cancelar
+    </a>
+</div>
+
+<div class="alert alert-danger" role="alert">
+    <strong>Advertencia:</strong> la eliminación es permanente y no se
+    puede deshacer. El documento del producto se borrará de MongoDB.
+</div>
+
+{% if pending_sales > 0 %}
+    <div class="alert alert-warning" role="alert">
+        <strong>Eliminación bloqueada.</strong>
+        Este producto pertenece a {{ pending_sales }} venta(s) completada(s)
+        que todavía pueden cancelarse y restaurar stock. Cancele esas ventas
+        antes de borrar el producto.
+    </div>
+{% endif %}
+
+{% if cancelled_sales > 0 %}
+    <div class="alert alert-info" role="alert">
+        Este producto aparece en {{ cancelled_sales }} venta(s) cancelada(s).
+        El historial de esas ventas se conservará sin cambios.
+    </div>
+{% endif %}
+
+<div class="row g-4">
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if product.image_url %}
+                    <img
+                        src="{{ product.image_url }}"
+                        alt="Imagen de {{ product.name }}"
+                        class="img-fluid img-thumbnail"
+                        style="max-height: 300px; object-fit: contain;"
+                        onerror="this.onerror=null;this.src='{{ url_for('static', filename=default_image) }}';"
+                    >
+                {% else %}
+                    <img
+                        src="{{ url_for('static', filename=default_image) }}"
+                        alt="Imagen predeterminada"
+                        class="img-fluid img-thumbnail"
+                        style="max-height: 300px; object-fit: contain;"
+                    >
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ product.name }}</h5>
+            </div>
+
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Categoría</dt>
+                    <dd class="col-sm-8">{{ product.category_name }}</dd>
+
+                    <dt class="col-sm-4">Precio</dt>
+                    <dd class="col-sm-8">Bs {{ product.price|money }}</dd>
+
+                    <dt class="col-sm-4">Stock</dt>
+                    <dd class="col-sm-8">{{ product.stock }}</dd>
+                </dl>
+            </div>
+
+            <div class="card-footer">
+                {% if pending_sales > 0 %}
+                    <button
+                        type="button"
+                        class="btn btn-danger"
+                        disabled
+                    >
+                        Confirmar eliminación
+                    </button>
+                {% else %}
+                    <form
+                        method="post"
+                        action="{{ url_for('products.deleteProduct', product_id=product._id) }}"
+                        class="d-inline"
+                    >
+                        <button type="submit" class="btn btn-danger">
+                            Confirmar eliminación
+                        </button>
+                    </form>
+                {% endif %}
+
+                <a
+                    href="{{ url_for('products.productsList') }}"
+                    class="btn btn-secondary"
+                >
+                    Cancelar
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

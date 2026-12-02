@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+
+    <h1 class="h3 mb-0">{{ title }}</h1>
+
+    <a href="{{ cancel_url }}" class="btn btn-outline-secondary">
+        Volver
+    </a>
+</div>
+
+{% if errors %}
+    <div class="alert alert-danger" role="alert">
+        Revise los campos marcados antes de guardar.
+    </div>
+{% endif %}
+
+<div class="row g-4">
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+
+                <form method="post" action="{{ form_action }}">
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label">
+                            Nombre
+                        </label>
+
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            class="form-control {% if errors.name %}is-invalid{% endif %}"
+                            maxlength="100"
+                            value="{{ form_values.name }}"
+                            required
+                        >
+
+                        {% if errors.name %}
+                            <div class="invalid-feedback">
+                                {{ errors.name }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">
+                            Descripción
+                        </label>
+
+                        <textarea
+                            id="description"
+                            name="description"
+                            class="form-control {% if errors.description %}is-invalid{% endif %}"
+                            rows="4"
+                            maxlength="500"
+                        >{{ form_values.description }}</textarea>
+
+                        {% if errors.description %}
+                            <div class="invalid-feedback">
+                                {{ errors.description }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="category_id" class="form-label">
+                            Categoría
+                        </label>
+
+                        <select
+                            id="category_id"
+                            name="category_id"
+                            class="form-select {% if errors.category_id %}is-invalid{% endif %}"
+                            required
+                        >
+                            <option value="">Seleccione una categoría</option>
+
+                            {% for category in categories %}
+                                <option
+                                    value="{{ category._id }}"
+                                    {% if form_values.category_id == category._id|string %}selected{% endif %}
+                                >
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        {% if errors.category_id %}
+                            <div class="invalid-feedback">
+                                {{ errors.category_id }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="price" class="form-label">
+                                Precio (Bs)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="price"
+                                name="price"
+                                class="form-control {% if errors.price %}is-invalid{% endif %}"
+                                min="0"
+                                step="0.01"
+                                value="{{ form_values.price }}"
+                                required
+                            >
+
+                            {% if errors.price %}
+                                <div class="invalid-feedback">
+                                    {{ errors.price }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="stock" class="form-label">
+                                Stock
+                            </label>
+
+                            <input
+                                type="number"
+                                id="stock"
+                                name="stock"
+                                class="form-control {% if errors.stock %}is-invalid{% endif %}"
+                                min="0"
+                                step="1"
+                                value="{{ form_values.stock }}"
+                                required
+                            >
+
+                            {% if errors.stock %}
+                                <div class="invalid-feedback">
+                                    {{ errors.stock }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="image_url" class="form-label">
+                            URL de la imagen
+                        </label>
+
+                        <input
+                            type="url"
+                            id="image_url"
+                            name="image_url"
+                            class="form-control {% if errors.image_url %}is-invalid{% endif %}"
+                            maxlength="500"
+                            value="{{ form_values.image_url }}"
+                            placeholder="https://ejemplo.com/imagen.jpg"
+                        >
+
+                        {% if errors.image_url %}
+                            <div class="invalid-feedback">
+                                {{ errors.image_url }}
+                            </div>
+                        {% else %}
+                            <div class="form-text">
+                                Opcional. Si se deja vacía se utiliza la
+                                imagen predeterminada.
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Guardar
+                    </button>
+
+                    <a href="{{ cancel_url }}" class="btn btn-secondary">
+                        Cancelar
+                    </a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Vista previa de la imagen</h5>
+            </div>
+
+            <div class="card-body text-center">
+                <img
+                    id="imagePreview"
+                    src="{% if current_image %}{{ current_image }}{% else %}{{ url_for('static', filename=default_image) }}{% endif %}"
+                    data-default="{{ url_for('static', filename=default_image) }}"
+                    alt="Vista previa de la imagen"
+                    class="img-fluid img-thumbnail"
+                    style="max-height: 220px; object-fit: contain;"
+                >
+
+                <p class="text-muted small mt-2 mb-0">
+                    Si la URL no está disponible se muestra la imagen
+                    predeterminada.
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const imageInput = document.getElementById("image_url");
+    const imagePreview = document.getElementById("imagePreview");
+    const defaultImage = imagePreview.dataset.default;
+
+    function updateImagePreview() {
+        const value = imageInput.value.trim();
+        imagePreview.src = value || defaultImage;
+    }
+
+    imageInput.addEventListener("input", updateImagePreview);
+
+    imagePreview.addEventListener("error", () => {
+        imagePreview.src = defaultImage;
+    });
+</script>
+{% endblock %}

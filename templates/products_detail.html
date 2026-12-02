@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle del producto{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+
+    <h1 class="h3 mb-0">Detalle del producto</h1>
+
+    <a
+        href="{{ url_for('products.productsList') }}"
+        class="btn btn-outline-secondary"
+    >
+        Volver al listado
+    </a>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if product.image_url %}
+                    <img
+                        src="{{ product.image_url }}"
+                        alt="Imagen de {{ product.name }}"
+                        class="img-fluid img-thumbnail"
+                        style="max-height: 360px; object-fit: contain;"
+                        onerror="this.onerror=null;this.src='{{ url_for('static', filename=default_image) }}';"
+                    >
+                {% else %}
+                    <img
+                        src="{{ url_for('static', filename=default_image) }}"
+                        alt="Imagen predeterminada"
+                        class="img-fluid img-thumbnail"
+                        style="max-height: 360px; object-fit: contain;"
+                    >
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ product.name }}</h5>
+            </div>
+
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Descripción</dt>
+                    <dd class="col-sm-8">
+                        {% if product.description %}
+                            {{ product.description }}
+                        {% else %}
+                            <span class="text-muted">Sin descripción</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4">Categoría</dt>
+                    <dd class="col-sm-8">{{ product.category_name }}</dd>
+
+                    <dt class="col-sm-4">Precio</dt>
+                    <dd class="col-sm-8">Bs {{ product.price|money }}</dd>
+
+                    <dt class="col-sm-4">Stock</dt>
+                    <dd class="col-sm-8">{{ product.stock }}</dd>
+
+                    <dt class="col-sm-4">Estado</dt>
+                    <dd class="col-sm-8">
+                        {% if product.status %}
+                            <span class="text-success">Activo</span>
+                        {% else %}
+                            <span class="text-secondary">
+                                Inactivo (registro heredado)
+                            </span>
+                        {% endif %}
+                    </dd>
+                </dl>
+            </div>
+
+            <div class="card-footer">
+                <a
+                    href="{{ url_for('products.productEditView', product_id=product._id) }}"
+                    class="btn btn-primary"
+                >
+                    Editar
+                </a>
+
+                <a
+                    href="{{ url_for('products.productDeleteView', product_id=product._id) }}"
+                    class="btn btn-danger"
+                >
+                    Borrar
+                </a>
+
+                <a
+                    href="{{ url_for('products.productsList') }}"
+                    class="btn btn-outline-secondary"
+                >
+                    Volver al listado
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

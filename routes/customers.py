@@ -13,6 +13,7 @@ customers_bp = Blueprint(
 
 db = dbConnection()
 customers = db['customers']
+sales = db['sales']
 
 
 # Validar los datos de un cliente
@@ -146,9 +147,9 @@ def editCustomer(customer_id):
         'message': 'Cliente actualizado correctamente'
     }), 200
 
-# Desactivar un cliente
-@customers_bp.route('/deactivate/<string:customer_id>', methods=['PUT'])
-def deactivateCustomer(customer_id):
+# Eliminar físicamente un cliente
+@customers_bp.route('/delete/<string:customer_id>', methods=['DELETE'])
+def deleteCustomer(customer_id):
     try:
         object_id = ObjectId(customer_id)
     except (InvalidId, TypeError):
@@ -164,20 +165,36 @@ def deactivateCustomer(customer_id):
             'message': 'Cliente no encontrado'
         }), 404
 
-    # Verificar si ya está desactivado
-    if customer.get('status') is False:
-        return jsonify({
-            'message': 'El cliente ya está desactivado'
-        }), 400
+    # Verificar que las ventas históricas conserven el nombre
+    missing_history = sales.count_documents({
+        'customer_id': object_id,
+        '$or': [
+            {'customer_name': {'$exists': False}},
+            {'customer_name': None},
+            {'customer_name': ''}
+        ]
+    })
 
-    # Desactivar sin eliminar
-    customers.update_one(
-        {'_id': object_id},
-        {'$set': {'status': False}}
-    )
+    if missing_history > 0:
+        return jsonify({
+            'message': (
+                'No se puede eliminar el cliente: '
+                f'{missing_history} venta(s) histórica(s) todavía no '
+                'guardan su nombre. Ejecute la migración de nombres '
+                'históricos antes de borrar clientes.'
+            )
+        }), 409
+
+    # Eliminación física del documento
+    result = customers.delete_one({'_id': object_id})
+
+    if result.deleted_count != 1:
+        return jsonify({
+            'message': 'El cliente no pudo eliminarse'
+        }), 409
 
     return jsonify({
-        'message': 'Cliente desactivado correctamente'
+        'message': 'Cliente eliminado correctamente'
     }), 200
 
 # Mostrar la interfaz de clientes
