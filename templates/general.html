@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Panel Principal - Cafetería y Repostería</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        body {
+            background-color: #f5f7fa;
+        }
+
+        .header-panel {
+            background: #172a43;
+            color: white;
+            border-radius: 12px;
+            padding: 35px 20px;
+        }
+
+        .module-card {
+            border: none;
+            border-radius: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            height: 100%;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
+        }
+
+        .module-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .module-card .card-body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .module-card .btn {
+            margin-top: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-5">
+
+    <!-- Encabezado -->
+    <div class="header-panel text-center mb-5">
+
+        <h1 class="fw-bold">
+            Sistema de Cafetería y Repostería
+        </h1>
+
+        <p class="mb-0">
+            Panel principal de administración
+        </p>
+    </div>
+
+    <!-- Módulos -->
+    <div class="row g-4">
+
+        <!-- HU-01 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card module-card shadow-sm">
+                <div class="card-body text-center p-4">
+
+                    <span class="text-muted small">HU-01</span>
+
+                    <h4>Gestión de Categorías</h4>
+
+                    <p class="text-muted">
+                        Registrar, consultar, editar y
+                        desactivar categorías.
+                    </p>
+
+                    <a
+                        href="{{ url_for('categories.categoriesView') }}"
+                        class="btn btn-primary w-100"
+                    >
+                        Acceder
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- HU-02 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card module-card shadow-sm">
+                <div class="card-body text-center p-4">
+
+                    <span class="text-muted small">HU-02</span>
+
+                    <h4>Gestión de Productos</h4>
+
+                    <p class="text-muted">
+                        Administrar productos, precios,
+                        categorías y stock.
+                    </p>
+
+                    <a
+                        href="{{ url_for('products.productsView') }}"
+                        class="btn btn-primary w-100"
+                    >
+                        Acceder
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- HU-03 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card module-card shadow-sm">
+                <div class="card-body text-center p-4">
+
+                    <span class="text-muted small">HU-03</span>
+
+                    <h4>Gestión de Clientes</h4>
+
+                    <p class="text-muted">
+                        Registrar, consultar, modificar
+                        y desactivar clientes.
+                    </p>
+
+                    <a
+                        href="{{ url_for('customers.customersView') }}"
+                        class="btn btn-primary w-100"
+                    >
+                        Acceder
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- HU-04 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card module-card shadow-sm">
+                <div class="card-body text-center p-4">
+
+                    <span class="text-muted small">HU-04</span>
+
+                    <h4>Gestión de Empleados</h4>
+
+                    <p class="text-muted">
+                        Administrar el personal,
+                        sus cargos e información.
+                    </p>
+
+                    <a
+                        href="{{ url_for('employees.employeesView') }}"
+                        class="btn btn-primary w-100"
+                    >
+                        Acceder
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- HU-05 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card module-card shadow-sm">
+                <div class="card-body text-center p-4">
+
+                    <span class="text-muted small">HU-05</span>
+
+                    <h4>Gestión de Ventas</h4>
+
+                    <p class="text-muted">
+                        Registrar ventas, consultar
+                        historial y controlar stock.
+                    </p>
+
+                    <a
+                        href="{{ url_for('sales.salesView') }}"
+                        class="btn btn-success w-100"
+                    >
+                        Acceder
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="text-center mt-5 text-muted">
+        <small>
+            Sistema de Gestión de Cafetería y Repostería
+        </small>
+    </div>
+
+</div>
+
+</body>
+</html>

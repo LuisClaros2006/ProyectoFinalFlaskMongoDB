@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Gestión de Ventas</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5 mb-5">
+
+    <h1 class="text-center mb-2">
+        Sistema de Cafetería y Repostería
+    </h1>
+
+    <h3 class="text-center mb-4">Gestión de Ventas</h3>
+
+    <div id="message"
+         class="alert d-none"
+         role="alert"></div>
+
+    <!-- Nueva venta -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Registrar nueva venta</h5>
+        </div>
+
+        <div class="card-body">
+            <form id="saleForm">
+
+                <div class="row mb-3">
+                    <div class="col-md-6 mb-3">
+                        <label for="employee"
+                               class="form-label">
+                            Empleado
+                        </label>
+
+                        <select id="employee"
+                                class="form-select"
+                                required>
+                            <option value="">
+                                Seleccione un empleado
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="customer"
+                               class="form-label">
+                            Cliente
+                        </label>
+
+                        <select id="customer"
+                                class="form-select">
+                            <option value="">
+                                Consumidor final
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <h5>Productos de la venta</h5>
+
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered align-middle">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th style="width:110px">
+                                    Cantidad
+                                </th>
+                                <th>Precio</th>
+                                <th>Subtotal</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="saleItems"></tbody>
+                    </table>
+                </div>
+
+                <button
+                    type="button"
+                    id="addProductBtn"
+                    class="btn btn-outline-primary mb-3"
+                >
+                    Agregar producto
+                </button>
+
+                <div class="d-flex justify-content-end mb-3">
+                    <h4>
+                        Total estimado:
+                        <span id="saleTotal">Bs 0.00</span>
+                    </h4>
+                </div>
+
+                <button
+                    type="submit"
+                    id="saveSaleBtn"
+                    class="btn btn-success"
+                >
+                    Registrar venta
+                </button>
+
+                <button
+                    type="button"
+                    id="resetSaleBtn"
+                    class="btn btn-secondary"
+                >
+                    Limpiar
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Historial -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between">
+            <h5 class="mb-0">Historial de ventas</h5>
+
+            <button
+                type="button"
+                id="refreshBtn"
+                class="btn btn-outline-secondary btn-sm"
+            >
+                Actualizar
+            </button>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Empleado</th>
+                            <th>Cliente</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="salesTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal de detalle -->
+<div class="modal fade"
+     id="detailModal"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Detalle de venta</h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body">
+                <div id="saleDetailInfo" class="mb-3"></div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio unitario</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="detailItems"></tbody>
+                    </table>
+                </div>
+
+                <h5 class="text-end" id="detailTotal"></h5>
+            </div>
+
+            <div class="modal-footer">
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal"
+                >
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const SALES_API = "/sales";
+    const PRODUCTS_API = "/products";
+    const CUSTOMERS_API = "/customers";
+    const EMPLOYEES_API = "/employees";
+
+    const form = document.getElementById("saleForm");
+    const employeeSelect = document.getElementById("employee");
+    const customerSelect = document.getElementById("customer");
+    const saleItems = document.getElementById("saleItems");
+    const salesTable = document.getElementById("salesTable");
+    const messageBox = document.getElementById("message");
+
+    const saveBtn = document.getElementById("saveSaleBtn");
+    const addBtn = document.getElementById("addProductBtn");
+    const saleTotal = document.getElementById("saleTotal");
+
+    let activeProducts = [];
+    let currentSales = [];
+    let submitting = false;
+
+    const detailModal = new bootstrap.Modal(
+        document.getElementById("detailModal")
+    );
+
+    // Mensajes
+    function showMessage(message, success = true) {
+        messageBox.textContent = message;
+        messageBox.className = success
+            ? "alert alert-success"
+            : "alert alert-danger";
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+    // Solicitudes a la API
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, options);
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error(
+                "El servidor no devolvió JSON válido"
+            );
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Error en la solicitud"
+            );
+        }
+
+        return data;
+    }
+
+    // Crear una celda de texto
+    function addCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+        return cell;
+    }
+
+    // Mostrar precios
+    function money(value) {
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+            return "Bs --";
+        }
+
+        return "Bs " + number.toFixed(2);
+    }
+
+    // Convertir fecha UTC a hora de Bolivia
+    function formatDate(value) {
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Fecha no disponible";
+        }
+
+        return date.toLocaleString("es-BO", {
+            timeZone: "America/La_Paz",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    // Agregar opciones a un selector
+    function addOption(select, value, label) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        select.appendChild(option);
+    }
+
+    // Cargar empleados, clientes y productos activos
+    async function loadReferences() {
+        const [employees, customers, products] =
+            await Promise.all([
+                apiRequest(EMPLOYEES_API),
+                apiRequest(CUSTOMERS_API),
+                apiRequest(PRODUCTS_API)
+            ]);
+
+        const previousEmployee = employeeSelect.value;
+        const previousCustomer = customerSelect.value;
+
+        employeeSelect.replaceChildren();
+        customerSelect.replaceChildren();
+
+        addOption(
+            employeeSelect,
+            "",
+            "Seleccione un empleado"
+        );
+
+        addOption(
+            customerSelect,
+            "",
+            "Consumidor final"
+        );
+
+        employees
+            .filter(employee => employee.status === true)
+            .forEach(employee => {
+                addOption(
+                    employeeSelect,
+                    employee._id,
+                    employee.name + " - " + employee.position
+                );
+            });
+
+        customers
+            .filter(customer => customer.status === true)
+            .forEach(customer => {
+                addOption(
+                    customerSelect,
+                    customer._id,
+                    customer.name
+                );
+            });
+
+        if ([...employeeSelect.options].some(
+            opt => opt.value === previousEmployee
+        )) {
+            employeeSelect.value = previousEmployee;
+        }
+
+        if ([...customerSelect.options].some(
+            opt => opt.value === previousCustomer
+        )) {
+            customerSelect.value = previousCustomer;
+        }
+
+        activeProducts = products.filter(
+            product => product.status === true &&
+                       Number.isInteger(product.stock) &&
+                       product.stock > 0
+        );
+
+        // Actualizar las opciones existentes
+        saleItems.querySelectorAll(".product-select")
+            .forEach(select => {
+                const previousValue = select.value;
+                fillProductOptions(select);
+
+                if ([...select.options].some(
+                    opt => opt.value === previousValue
+                )) {
+                    select.value = previousValue;
+                }
+            });
+
+        updateTotal();
+    }
+
+    function fillProductOptions(select) {
+        select.replaceChildren();
+
+        addOption(select, "", "Seleccione un producto");
+
+        activeProducts.forEach(product => {
+            addOption(
+                select,
+                product._id,
+                product.name +
+                " (stock: " + product.stock + ")"
+            );
+        });
+    }
+
+    // Crear una fila de producto
+    function addProductRow() {
+        const row = document.createElement("tr");
+
+        const productCell = document.createElement("td");
+        const select = document.createElement("select");
+
+        select.className = "form-select product-select";
+        select.required = true;
+
+        fillProductOptions(select);
+        productCell.appendChild(select);
+
+        const quantityCell = document.createElement("td");
+        const quantityInput = document.createElement("input");
+
+        quantityInput.type = "number";
+        quantityInput.min = "1";
+        quantityInput.step = "1";
+        quantityInput.value = "1";
+        quantityInput.required = true;
+        quantityInput.className =
+            "form-control quantity-input";
+
+        quantityCell.appendChild(quantityInput);
+
+        const priceCell = document.createElement("td");
+        priceCell.textContent = "Bs 0.00";
+
+        const subtotalCell = document.createElement("td");
+        subtotalCell.textContent = "Bs 0.00";
+
+        const actionCell = document.createElement("td");
+        const removeBtn = document.createElement("button");
+
+        removeBtn.type = "button";
+        removeBtn.textContent = "Quitar";
+        removeBtn.className = "btn btn-danger btn-sm";
+
+        removeBtn.addEventListener("click", () => {
+            row.remove();
+            updateTotal();
+        });
+
+        actionCell.appendChild(removeBtn);
+
+        row.append(
+            productCell,
+            quantityCell,
+            priceCell,
+            subtotalCell,
+            actionCell
+        );
+
+        saleItems.appendChild(row);
+
+        select.addEventListener("change", updateTotal);
+        quantityInput.addEventListener("input", updateTotal);
+
+        updateTotal();
+    }
+
+    // Recalcular importes estimados en el navegador
+    function updateTotal() {
+        let total = 0;
+
+        for (const row of saleItems.rows) {
+            const select = row.querySelector(".product-select");
+            const quantityInput =
+                row.querySelector(".quantity-input");
+
+            const product = activeProducts.find(
+                p => p._id === select.value
+            );
+
+            const quantity = Number(quantityInput.value);
+
+            const price = product ? Number(product.price) : 0;
+
+            const validQuantity =
+                Number.isInteger(quantity) && quantity > 0;
+
+            const subtotal =
+                validQuantity ? price * quantity : 0;
+
+            row.cells[2].textContent = money(price);
+            row.cells[3].textContent = money(subtotal);
+
+            total += subtotal;
+        }
+
+        saleTotal.textContent = money(total);
+    }
+
+    // Limpiar formulario
+    function resetForm() {
+        form.reset();
+        saleItems.replaceChildren();
+        addProductRow();
+        updateTotal();
+    }
+
+    // Registrar venta
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (submitting) {
+            return;
+        }
+
+        const employeeId = employeeSelect.value;
+        const customerId = customerSelect.value || null;
+
+        if (!employeeId) {
+            showMessage(
+                "Seleccione un empleado",
+                false
+            );
+            return;
+        }
+
+        const items = [];
+        const seen = new Set();
+
+        for (const row of saleItems.rows) {
+            const productId = row.querySelector(
+                ".product-select"
+            ).value;
+
+            const quantity = Number(
+                row.querySelector(".quantity-input").value
+            );
+
+            if (!productId) {
+                showMessage(
+                    "Seleccione todos los productos",
+                    false
+                );
+                return;
+            }
+
+            if (!Number.isInteger(quantity) || quantity <= 0) {
+                showMessage(
+                    "Las cantidades deben ser enteros positivos",
+                    false
+                );
+                return;
+            }
+
+            if (seen.has(productId)) {
+                showMessage(
+                    "No repita un producto en la misma venta",
+                    false
+                );
+                return;
+            }
+
+            seen.add(productId);
+
+            const product = activeProducts.find(
+                p => p._id === productId
+            );
+
+            if (!product || quantity > product.stock) {
+                showMessage(
+                    "Stock insuficiente o producto no disponible",
+                    false
+                );
+                return;
+            }
+
+            items.push({
+                product_id: productId,
+                quantity: quantity
+            });
+        }
+
+        if (items.length === 0) {
+            showMessage(
+                "Agregue al menos un producto",
+                false
+            );
+            return;
+        }
+
+        if (!confirm(
+            "¿Deseas registrar esta venta?"
+        )) {
+            return;
+        }
+
+        try {
+            submitting = true;
+            saveBtn.disabled = true;
+
+            const result = await apiRequest(SALES_API, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    employee_id: employeeId,
+                    customer_id: customerId,
+                    items: items
+                })
+            });
+
+            showMessage(
+                result.message +
+                " - Total: " + money(result.total)
+            );
+
+            resetForm();
+            await loadReferences();
+            await loadSales();
+
+        } catch (error) {
+            showMessage(
+                error.message,
+                false
+            );
+        } finally {
+            submitting = false;
+            saveBtn.disabled = false;
+        }
+    });
+
+    // Consultar el historial de ventas
+    async function loadSales() {
+        try {
+            currentSales = await apiRequest(SALES_API);
+
+            salesTable.replaceChildren();
+
+            if (currentSales.length === 0) {
+                const row = document.createElement("tr");
+                const cell = addCell(
+                    row,
+                    "No hay ventas registradas"
+                );
+
+                cell.colSpan = 6;
+                salesTable.appendChild(row);
+                return;
+            }
+
+            currentSales.forEach(sale => {
+                const row = document.createElement("tr");
+
+                addCell(row, formatDate(sale.date));
+                addCell(row, sale.employee_name);
+                addCell(row, sale.customer_name);
+                addCell(row, money(sale.total));
+
+                const statusCell = addCell(
+                    row,
+                    sale.status === "COMPLETED"
+                        ? "Completada"
+                        : "Cancelada"
+                );
+
+                statusCell.className =
+                    sale.status === "COMPLETED"
+                        ? "text-success"
+                        : "text-secondary";
+
+                const actions = document.createElement("td");
+
+                const detailBtn =
+                    document.createElement("button");
+
+                detailBtn.textContent = "Ver detalle";
+                detailBtn.className =
+                    "btn btn-primary btn-sm me-2 mb-1";
+
+                detailBtn.addEventListener("click", () => {
+                    showSaleDetail(sale);
+                });
+
+                actions.appendChild(detailBtn);
+
+                if (sale.status === "COMPLETED") {
+                    const cancelBtn =
+                        document.createElement("button");
+
+                    cancelBtn.textContent = "Cancelar venta";
+                    cancelBtn.className =
+                        "btn btn-danger btn-sm mb-1";
+
+                    cancelBtn.addEventListener(
+                        "click",
+                        async () => {
+                            if (!confirm(
+                                "¿Deseas cancelar esta venta " +
+                                "y restaurar su stock?"
+                            )) {
+                                return;
+                            }
+
+                            try {
+                                cancelBtn.disabled = true;
+
+                                await apiRequest(
+                                    `${SALES_API}/cancel/${sale._id}`,
+                                    { method: "PUT" }
+                                );
+
+                                showMessage(
+                                    "Venta cancelada y stock restaurado"
+                                );
+
+                                await loadReferences();
+                                await loadSales();
+
+                            } catch (error) {
+                                showMessage(
+                                    error.message,
+                                    false
+                                );
+
+                                cancelBtn.disabled = false;
+                            }
+                        }
+                    );
+
+                    actions.appendChild(cancelBtn);
+                }
+
+                row.appendChild(actions);
+                salesTable.appendChild(row);
+            });
+
+        } catch (error) {
+            showMessage(error.message, false);
+        }
+    }
+
+    // Mostrar el detalle en el modal
+    function showSaleDetail(sale) {
+        const detailInfo =
+            document.getElementById("saleDetailInfo");
+
+        detailInfo.replaceChildren();
+
+        const info = [
+            "Venta: " + sale._id,
+            "Fecha: " + formatDate(sale.date),
+            "Empleado: " + sale.employee_name,
+            "Cliente: " + sale.customer_name,
+            "Estado: " + sale.status
+        ];
+
+        info.forEach(line => {
+            const p = document.createElement("p");
+            p.className = "mb-1";
+            p.textContent = line;
+            detailInfo.appendChild(p);
+        });
+
+        const detailItems =
+            document.getElementById("detailItems");
+
+        detailItems.replaceChildren();
+
+        sale.items.forEach(item => {
+            const row = document.createElement("tr");
+
+            addCell(row, item.product_name);
+            addCell(row, String(item.quantity));
+            addCell(row, money(item.unit_price));
+            addCell(row, money(item.subtotal));
+
+            detailItems.appendChild(row);
+        });
+
+        document.getElementById("detailTotal").textContent =
+            "Total: " + money(sale.total);
+
+        detailModal.show();
+    }
+
+    // Botones auxiliares
+    addBtn.addEventListener("click", addProductRow);
+
+    document.getElementById("resetSaleBtn")
+        .addEventListener("click", resetForm);
+
+    document.getElementById("refreshBtn")
+        .addEventListener("click", async () => {
+            try {
+                await loadReferences();
+                await loadSales();
+                showMessage("Datos actualizados correctamente");
+            } catch (error) {
+                showMessage(error.message, false);
+            }
+        });
+
+    // Inicializar
+    async function initialize() {
+        try {
+            await loadReferences();
+            addProductRow();
+            await loadSales();
+
+        } catch (error) {
+            showMessage(
+                "No se pudieron cargar los datos: " +
+                error.message,
+                false
+            );
+        }
+    }
+
+    initialize();
+</script>
+
+</body>
+</html>
