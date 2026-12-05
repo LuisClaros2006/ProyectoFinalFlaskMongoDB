@@ -149,6 +149,19 @@
                     </div>
 
                     <div class="mb-3">
+                        <label for="min_stock" class="form-label">Stock mínimo para alerta</label>
+                        <input type="number" min="0" max="1000000" step="1"
+                               id="min_stock" name="min_stock"
+                               class="form-control {% if errors.min_stock %}is-invalid{% endif %}"
+                               value="{{ form_values.min_stock if form_values.min_stock != '' else '5' }}" required>
+                        {% if errors.min_stock %}
+                            <div class="invalid-feedback">{{ errors.min_stock }}</div>
+                        {% else %}
+                            <div class="form-text">La alerta se activa cuando el stock es igual o inferior a este valor.</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
                         <label for="image_url" class="form-label">
                             URL de la imagen
                         </label>

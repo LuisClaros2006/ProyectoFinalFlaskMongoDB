@@ -38,6 +38,7 @@ FORM_FIELDS = (
     'category_id',
     'price',
     'stock',
+    'min_stock',
     'image_url'
 )
 
@@ -165,7 +166,8 @@ def createProduct():
             values['price'],
             values['stock'],
             True,
-            values['image_url']
+            values['image_url'],
+            values['min_stock']
         )
 
         products.insert_one(product.toDBCollection())
@@ -234,6 +236,7 @@ def productEditView(product_id):
         'category_id': str(document.get('category_id')),
         'price': decimalToText(document.get('price')),
         'stock': str(document.get('stock', 0)),
+        'min_stock': str(document.get('min_stock', 5)),
         'image_url': document.get('image_url', '') or ''
     }
 
@@ -306,7 +309,8 @@ def updateProduct(product_id):
             values['price'],
             document.get('stock', 0),
             document.get('status', True),
-            values['image_url']
+            values['image_url'],
+            values['min_stock']
         )
 
         products.update_one(

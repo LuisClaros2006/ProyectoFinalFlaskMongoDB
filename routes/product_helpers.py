@@ -191,6 +191,12 @@ def validateProductData(data):
     else:
         values['stock'] = stock
 
+    min_stock, minimum_error = parseStock(data.get('min_stock', 5))
+    if minimum_error or min_stock > 1000000:
+        errors['min_stock'] = 'El stock mínimo debe ser un entero entre 0 y 1000000'
+    else:
+        values['min_stock'] = min_stock
+
     image_url, image_error = parseImageUrl(data.get('image_url'))
 
     if image_error:
@@ -298,6 +304,7 @@ def buildProductView(document, category_names=None):
         ),
         'price': decimalToText(document.get('price')),
         'stock': document.get('stock', 0),
+        'min_stock': document.get('min_stock', 5),
         'status': document.get('status', True),
         'image_url': (document.get('image_url') or '').strip()
     }
