@@ -10,6 +10,8 @@ from routes.customers import customers_bp
 from routes.employees import employees_bp
 from routes.sales import sales_bp
 from routes.general import general_bp
+from routes.inventory import inventory_bp
+from routes.suppliers import suppliers_bp
 
 from routes.product_helpers import decimalToText
 
@@ -29,6 +31,8 @@ app.register_blueprint(customers_bp)
 app.register_blueprint(employees_bp)
 app.register_blueprint(sales_bp)
 app.register_blueprint(general_bp)
+app.register_blueprint(inventory_bp)
+app.register_blueprint(suppliers_bp)
 
 
 # Formato monetario para las plantillas Jinja2

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Eliminar proveedor{% endblock %}
+{% block content %}
+<h1>Eliminar proveedor</h1><div class="alert alert-warning">¿Está seguro de eliminar permanentemente al proveedor <strong>{{ supplier.name }}</strong>?</div>
+<form method="post"><button type="submit" class="btn btn-danger">Sí, eliminar</button> <a href="{{ url_for('suppliers.list_suppliers') }}" class="btn btn-secondary">Cancelar</a></form>
+{% endblock %}

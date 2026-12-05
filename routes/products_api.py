@@ -150,6 +150,9 @@ def editProduct(product_id):
             'message': next(iter(errors.values()))
         }), 400
 
+    if values['stock'] != product.get('stock', 0):
+        return jsonify({'message': 'Modifique las existencias desde Gestión de Inventario.'}), 400
+
     # Validar referencia de categoría
     category = categories.find_one({
         '_id': values['category_id']
@@ -181,14 +184,14 @@ def editProduct(product_id):
             values['description'],
             values['category_id'],
             values['price'],
-            values['stock'],
+            product.get('stock', 0),
             product.get('status', True),
             values['image_url']
         )
 
         products.update_one(
             {'_id': object_id},
-            {'$set': updated_product.toDBCollection()}
+            {'$set': {key: value for key, value in updated_product.toDBCollection().items() if key != 'stock'}}
         )
     except (InvalidOperation, ValueError):
         return jsonify({

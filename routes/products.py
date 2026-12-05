@@ -275,6 +275,9 @@ def updateProduct(product_id):
     validateCategoryReference(values, errors)
     validateUniqueName(values, errors, object_id)
 
+    if not errors and values['stock'] != document.get('stock', 0):
+        errors['stock'] = 'Modifique las existencias desde Gestión de Inventario.'
+
     if errors:
         return render_template(
             'products_form.html',
@@ -301,14 +304,14 @@ def updateProduct(product_id):
             values['description'],
             values['category_id'],
             values['price'],
-            values['stock'],
+            document.get('stock', 0),
             document.get('status', True),
             values['image_url']
         )
 
         products.update_one(
             {'_id': object_id},
-            {'$set': updated_product.toDBCollection()}
+            {'$set': {key: value for key, value in updated_product.toDBCollection().items() if key != 'stock'}}
         )
 
     except (InvalidOperation, ValueError):

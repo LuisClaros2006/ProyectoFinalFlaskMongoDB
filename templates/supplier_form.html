@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" action="{{ action }}" class="card p-4 bg-white">
+{% for field, label, size in [('name','Nombre',100),('phone','Teléfono',30),('email','Correo electrónico',120),('address','Dirección',200)] %}
+<div class="mb-3"><label class="form-label" for="{{ field }}">{{ label }}{% if field == 'name' %} *{% endif %}</label><input class="form-control {% if errors.get(field) %}is-invalid{% endif %}" type="{{ 'email' if field == 'email' else 'text' }}" name="{{ field }}" id="{{ field }}" maxlength="{{ size }}" value="{{ values.get(field, '') }}" {% if field == 'name' %}required{% endif %}><div class="invalid-feedback">{{ errors.get(field, '') }}</div></div>
+{% endfor %}
+<div><button class="btn btn-success" type="submit">Guardar</button> <a class="btn btn-secondary" href="{{ url_for('suppliers.list_suppliers') }}">Cancelar</a></div>
+</form>
+{% endblock %}

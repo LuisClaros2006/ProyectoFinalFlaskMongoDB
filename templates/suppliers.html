@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Proveedores{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1>HU-07 · Proveedores</h1><a class="btn btn-primary" href="{{ url_for('suppliers.create_supplier') }}">Nuevo proveedor</a></div>
+<form method="get" class="row g-2 mb-3"><div class="col-md-8"><input name="q" value="{{ search }}" class="form-control" placeholder="Buscar por nombre"></div><div class="col-md-4"><button class="btn btn-outline-primary">Buscar</button> <a class="btn btn-outline-secondary" href="{{ url_for('suppliers.list_suppliers') }}">Limpiar</a></div></form>
+<div class="table-responsive"><table class="table table-striped table-bordered bg-white"><thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Dirección</th><th>Acciones</th></tr></thead><tbody>
+{% for supplier in suppliers %}<tr><td>{{ supplier.name }}</td><td>{{ supplier.phone or '—' }}</td><td>{{ supplier.email or '—' }}</td><td>{{ supplier.address or '—' }}</td><td><a class="btn btn-sm btn-primary" href="{{ url_for('suppliers.edit_supplier', supplier_id=supplier._id) }}">Editar</a> <a class="btn btn-sm btn-danger" href="{{ url_for('suppliers.delete_supplier', supplier_id=supplier._id) }}">Eliminar</a></td></tr>{% else %}<tr><td colspan="5" class="text-center">No hay proveedores registrados.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
