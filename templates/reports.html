@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}HU-08 · Reportes de ventas{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h3 mb-0">HU-08 · Reportes de ventas</h1>
+  <a class="btn btn-outline-secondary" href="{{ url_for('general.generalView') }}">← Volver al menú principal</a>
+</div>
+<p class="text-muted">Resultados calculados desde el historial de ventas. Solo las ventas completadas aportan ingresos.</p>
+<form class="card card-body row g-3 mb-4" method="get" action="{{ url_for('reports.reports_view') }}">
+  <div class="col-md-5"><label class="form-label" for="start_date">Desde</label><input class="form-control" required type="date" id="start_date" name="start_date" value="{{ start_date }}"></div>
+  <div class="col-md-5"><label class="form-label" for="end_date">Hasta</label><input class="form-control" required type="date" id="end_date" name="end_date" value="{{ end_date }}"></div>
+  <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit">Consultar</button></div>
+</form>
+{% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+{% if report %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><p class="text-muted mb-1">Ingresos (Bs)</p><p class="h3 mb-0">{{ report.revenue|money }}</p></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><p class="text-muted mb-1">Ventas completadas</p><p class="h3 mb-0">{{ report.completed }}</p></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><p class="text-muted mb-1">Ventas canceladas</p><p class="h3 mb-0">{{ report.cancelled }}</p></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><p class="text-muted mb-1">Unidades vendidas</p><p class="h3 mb-0">{{ report.units }}</p></div></div></div>
+</div>
+{% if report.invalid_amounts %}<div class="alert alert-warning">Se detectaron {{ report.invalid_amounts }} importes históricos inválidos; algunos totales podrían estar incompletos.</div>{% endif %}
+{% if report.other %}<div class="alert alert-secondary">Hay {{ report.other }} ventas con estados distintos de completada o cancelada; no se sumaron como ingresos.</div>{% endif %}
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-header fw-semibold">Productos más vendidos (ventas completadas)</div><div class="card-body">
+    {% for item in report.top %}
+    <div class="mb-3"><div class="d-flex justify-content-between gap-2"><span>{{ item.name }}</span><strong>{{ item.quantity }} ud.</strong></div>
+    <div class="progress" role="img" aria-label="{{ item.name }}: {{ item.quantity }} unidades" style="height: 9px;"><div class="progress-bar" style="width: {{ item.width }}%"></div></div><small class="text-muted">Bs {{ item.revenue|money }}</small></div>
+    {% else %}<p class="text-muted">No hay productos vendidos en el período.</p>{% endfor %}
+  </div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header fw-semibold">Ingresos por día (Bs)</div><div class="card-body" style="max-height: 370px; overflow-y: auto;"><table class="table table-sm"><thead><tr><th>Fecha</th><th class="text-end">Ingresos</th></tr></thead><tbody>{% for day in report.daily %}<tr><td>{{ day.date }}</td><td class="text-end">{{ day.total|money }}</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endif %}
+{% endblock %}

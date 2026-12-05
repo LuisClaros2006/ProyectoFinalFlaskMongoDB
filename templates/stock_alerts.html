@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}HU-09 · Alertas de stock{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h3 mb-0">HU-09 · Alertas de stock</h1>
+  <a class="btn btn-outline-secondary" href="{{ url_for('general.generalView') }}">← Volver al menú principal</a>
+</div>
+<p class="text-muted">El stock mínimo se configura en Productos. Las alertas se recalculan desde las existencias actuales.</p>
+<div class="btn-group mb-4" role="group" aria-label="Filtrar alertas">
+  <a class="btn btn-{{ 'primary' if selected == 'all' else 'outline-primary' }}" href="{{ url_for('stock_alerts.alerts_view', filter='all') }}">Todas</a>
+  <a class="btn btn-{{ 'primary' if selected == 'low' else 'outline-primary' }}" href="{{ url_for('stock_alerts.alerts_view', filter='low') }}">Stock bajo</a>
+  <a class="btn btn-{{ 'primary' if selected == 'out' else 'outline-primary' }}" href="{{ url_for('stock_alerts.alerts_view', filter='out') }}">Agotados</a>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+  <thead class="table-light"><tr><th>Producto</th><th>Stock actual</th><th>Stock mínimo</th><th>Estado</th><th>Acciones</th></tr></thead>
+  <tbody>{% for item in alerts %}
+    <tr><td>{{ item.name }}</td><td>{{ item.stock }}</td><td>{{ item.min_stock }}</td><td><span class="badge bg-{{ 'danger' if item.out else 'warning text-dark' }}">{{ 'Agotado' if item.out else 'Stock bajo' }}</span></td>
+    <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('products.productEditView', product_id=item.id) }}">Cambiar mínimo</a> <a class="btn btn-sm btn-outline-success" href="{{ url_for('inventory.inventory_view') }}">Reponer</a></td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted py-4">No hay alertas para este filtro.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

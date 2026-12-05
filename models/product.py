@@ -10,7 +10,8 @@ class Product:
         price,
         stock,
         status=True,
-        image_url=""
+        image_url="",
+        min_stock=5
     ):
         self.name = name
         self.description = description
@@ -19,6 +20,7 @@ class Product:
         self.stock = stock
         self.status = status
         self.image_url = image_url
+        self.min_stock = min_stock
 
     def toDBCollection(self):
         return {
@@ -28,5 +30,6 @@ class Product:
             'price': self.price,
             'stock': self.stock,
             'status': self.status,
-            'image_url': self.image_url
+            'image_url': self.image_url,
+            'min_stock': self.min_stock
         }

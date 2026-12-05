@@ -76,7 +76,8 @@ def addProduct():
             values['price'],
             values['stock'],
             True,
-            values['image_url']
+            values['image_url'],
+            values['min_stock']
         )
 
         result = products.insert_one(
@@ -186,7 +187,8 @@ def editProduct(product_id):
             values['price'],
             product.get('stock', 0),
             product.get('status', True),
-            values['image_url']
+            values['image_url'],
+            values['min_stock']
         )
 
         products.update_one(
