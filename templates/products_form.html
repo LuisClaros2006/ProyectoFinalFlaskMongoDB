@@ -136,6 +136,7 @@
                                 min="0"
                                 step="1"
                                 value="{{ form_values.stock }}"
+                                {% if mode == 'edit' %}readonly{% endif %}
                                 required
                             >
 

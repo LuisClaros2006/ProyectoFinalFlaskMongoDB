@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Inventario{% endblock %}
+{% block content %}
+<h1>HU-06 · Gestión de inventario</h1>
+<div class="card mb-4"><div class="card-header">Registrar reposición o ajuste</div><div class="card-body"><form method="post" action="{{ url_for('inventory.add_movement') }}" class="row g-3">
+<div class="col-md-6"><label for="product_id" class="form-label">Producto *</label><select class="form-select" name="product_id" id="product_id" required><option value="">Seleccione...</option>{% for product in products %}<option value="{{ product._id }}">{{ product.name }} (stock: {{ product.stock }})</option>{% endfor %}</select></div>
+<div class="col-md-6"><label class="form-label" for="movement_type">Tipo de movimiento *</label><select class="form-select" id="movement_type" name="movement_type" required><option value="RESTOCK">Reposición (+)</option><option value="ADJUSTMENT_IN">Ajuste de entrada (+)</option><option value="ADJUSTMENT_OUT">Ajuste de salida (-)</option></select></div>
+<div class="col-md-4"><label class="form-label" for="quantity">Cantidad *</label><input class="form-control" id="quantity" name="quantity" type="number" min="1" max="1000000" step="1" required></div>
+<div class="col-md-8"><label class="form-label" for="reason">Motivo *</label><input class="form-control" id="reason" name="reason" maxlength="250" minlength="3" required></div>
+<div class="col-12"><button class="btn btn-success" type="submit">Registrar movimiento</button></div>
+</form></div></div>
+<h2 class="h4">Historial reciente (últimos 100 movimientos)</h2><div class="table-responsive"><table class="table table-striped table-bordered bg-white"><thead><tr><th>Fecha UTC</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Anterior</th><th>Nuevo</th><th>Motivo</th></tr></thead><tbody>{% for m in history %}<tr><td>{{ m.date.strftime('%Y-%m-%d %H:%M') if m.date else '—' }}</td><td>{{ m.product_name }}</td><td>{{ {'RESTOCK':'Reposición','ADJUSTMENT_IN':'Ajuste +','ADJUSTMENT_OUT':'Ajuste -'}.get(m.movement_type,m.movement_type) }}</td><td>{{ m.quantity }}</td><td>{{ m.previous_stock }}</td><td>{{ m.resulting_stock }}</td><td>{{ m.reason }}</td></tr>{% else %}<tr><td colspan="7" class="text-center">Todavía no hay movimientos.</td></tr>{% endfor %}</tbody></table></div>
+<p class="text-muted small">Las ventas siguen actualizando existencias mediante sus transacciones actuales. Esta pantalla registra únicamente reposiciones y ajustes manuales.</p>
+{% endblock %}
