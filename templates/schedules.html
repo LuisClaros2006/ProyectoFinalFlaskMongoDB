@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}HU-10 · Horarios{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3">HU-10 · Horarios de empleados</h1><a class="btn btn-primary" href="{{ url_for('schedules.create') }}">Nuevo horario</a></div>
+<form class="row g-2 mb-3" method="get"><div class="col-md-6"><label for="employee_id" class="form-label">Filtrar por empleado</label><select class="form-select" name="employee_id" id="employee_id"><option value="">Todos</option>{% for e in employees %}<option value="{{ e._id }}" {% if selected == e._id|string %}selected{% endif %}>{{ e.name }}</option>{% endfor %}</select></div><div class="col-md-3 align-self-end"><button class="btn btn-outline-primary" type="submit">Filtrar</button> <a href="{{ url_for('schedules.index') }}" class="btn btn-outline-secondary">Limpiar</a></div></form>
+<div class="table-responsive"><table class="table table-bordered table-striped bg-white"><thead><tr><th>Empleado</th><th>Día</th><th>Entrada</th><th>Salida</th><th>Acciones</th></tr></thead><tbody>{% for s in schedules %}<tr><td>{{ s.employee_display }}</td><td>{{ s.day_display }}</td><td>{{ s.start_time }}</td><td>{{ s.end_time }}</td><td><a href="{{ url_for('schedules.edit',schedule_id=s._id) }}" class="btn btn-sm btn-outline-primary">Editar</a> <a href="{{ url_for('schedules.delete',schedule_id=s._id) }}" class="btn btn-sm btn-outline-danger">Eliminar</a></td></tr>{% else %}<tr><td colspan="5" class="text-center">Sin horarios registrados</td></tr>{% endfor %}</tbody></table></div>
+<p class="small text-muted">Un horario corresponde a un día semanal y no puede cruzar medianoche.</p>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Nuevo pedido{% endblock %}
+{% block content %}
+<h1 class="h3">Registrar pedido</h1>
+<div class="alert alert-warning">Registrar un pedido no reserva existencias ni descuenta stock. Utilice Ventas para cobrar y descontar productos.</div>
+<form method="post" class="card card-body" id="order-form">
+<div class="row g-3 mb-3"><div class="col-md-6"><label for="employee_id" class="form-label">Empleado *</label><select id="employee_id" name="employee_id" required class="form-select"><option value="">Seleccionar</option>{% for e in employees %}<option value="{{ e._id }}">{{ e.name }}</option>{% endfor %}</select></div><div class="col-md-6"><label for="customer_id" class="form-label">Cliente (opcional)</label><select id="customer_id" name="customer_id" class="form-select"><option value="">Consumidor final</option>{% for c in customers %}<option value="{{ c._id }}">{{ c.name }}</option>{% endfor %}</select></div></div>
+<h2 class="h5">Productos</h2><div id="items"><div class="row g-2 mb-2 item-row"><div class="col-md-8"><select class="form-select" name="product_id" required><option value="">Seleccionar producto</option>{% for p in products %}<option value="{{ p._id }}">{{ p.name }} — Bs {{ p.price|money }}</option>{% endfor %}</select></div><div class="col-md-3"><input class="form-control" type="number" min="1" max="1000000" name="quantity" value="1" required aria-label="Cantidad"></div><div class="col-md-1"><button type="button" class="btn btn-outline-danger remove-row" aria-label="Quitar fila">×</button></div></div></div>
+<button type="button" class="btn btn-outline-primary btn-sm mb-3 align-self-start" id="add-row">Añadir producto</button>
+<label for="notes" class="form-label">Notas</label><textarea id="notes" class="form-control mb-3" maxlength="300" rows="2" name="notes"></textarea>
+<div><button type="submit" class="btn btn-success">Guardar pedido</button> <a class="btn btn-outline-secondary" href="{{ url_for('orders.index') }}">Cancelar</a></div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+const items=document.getElementById('items');
+document.getElementById('add-row').addEventListener('click',()=>{
+  if(items.querySelectorAll('.item-row').length>=50)return;
+  const row=items.firstElementChild.cloneNode(true);
+  row.querySelector('select').value=''; row.querySelector('input').value='1';
+  items.appendChild(row);
+});
+items.addEventListener('click',e=>{
+  if(e.target.closest('.remove-row') && items.children.length>1)e.target.closest('.item-row').remove();
+});
+</script>
+{% endblock %}

@@ -14,6 +14,8 @@ from routes.inventory import inventory_bp
 from routes.suppliers import suppliers_bp
 from routes.reports import reports_bp
 from routes.stock_alerts import stock_alerts_bp
+from routes.schedules import schedules_bp
+from routes.orders import orders_bp
 
 from routes.product_helpers import decimalToText
 
@@ -37,6 +39,8 @@ app.register_blueprint(inventory_bp)
 app.register_blueprint(suppliers_bp)
 app.register_blueprint(reports_bp)
 app.register_blueprint(stock_alerts_bp)
+app.register_blueprint(schedules_bp)
+app.register_blueprint(orders_bp)
 
 
 # Formato monetario para las plantillas Jinja2
