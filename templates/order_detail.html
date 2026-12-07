@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Detalle de pedido{% endblock %}
+{% block content %}
+<h1 class="h3">Detalle de pedido</h1>
+<div class="card card-body mb-3"><p><strong>Cliente:</strong> {{ order.customer_name }}</p><p><strong>Empleado:</strong> {{ order.employee_name }}</p><p><strong>Estado:</strong> {{ statuses.get(order.status,order.status) }}</p><p><strong>Notas:</strong> {{ order.notes or 'Sin notas' }}</p><p><strong>Fecha UTC:</strong> {{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</p></div>
+<div class="table-responsive"><table class="table table-bordered bg-white"><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr></thead><tbody>{% for item in order['items'] %}<tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>Bs {{ money(item.unit_price) }}</td><td>Bs {{ money(item.subtotal) }}</td></tr>{% endfor %}</tbody></table></div><h2 class="h5 mb-4">Total: Bs {{ money(order.total) }}</h2>
+{% if next_states %}<div class="card card-body mb-3"><h3 class="h6">Actualizar estado</h3><form method="post" action="{{ url_for('orders.update_status',order_id=order._id) }}" class="d-flex gap-2 flex-wrap"><select class="form-select" name="status" aria-label="Nuevo estado" required style="max-width:250px">{% for state in ['PREPARING','READY','DELIVERED','CANCELLED'] %}{% if state in next_states %}<option value="{{ state }}">{{ statuses[state] }}</option>{% endif %}{% endfor %}</select><button type="submit" class="btn btn-primary">Actualizar</button></form></div>{% endif %}
+<div class="alert alert-info">Este pedido no modificó el inventario. Para registrar una venta utilice HU-05 por separado.</div><a class="btn btn-outline-secondary" href="{{ url_for('orders.index') }}">Volver a pedidos</a>
+{% endblock %}

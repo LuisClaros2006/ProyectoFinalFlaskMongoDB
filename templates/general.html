@@ -71,137 +71,127 @@
 
     <!-- Módulos -->
     <div class="row g-4">
-
         <!-- HU-01 -->
         <div class="col-md-6 col-lg-4">
             <div class="card module-card shadow-sm">
                 <div class="card-body text-center p-4">
-
                     <span class="text-muted small">HU-01</span>
-
                     <h4>Gestión de Categorías</h4>
-
-                    <p class="text-muted">
-                        Registrar, consultar, editar y
-                        eliminar categorías.
-                    </p>
-
-                    <a
-                        href="{{ url_for('categories.categoriesView') }}"
-                        class="btn btn-primary w-100"
-                    >
-                        Acceder
-                    </a>
+                    <p class="text-muted">Registrar, consultar, editar y eliminar categorías.</p>
+                    <a href="{{ url_for('categories.categoriesView') }}" class="btn btn-primary w-100">Acceder</a>
                 </div>
             </div>
         </div>
-
         <!-- HU-02 -->
         <div class="col-md-6 col-lg-4">
             <div class="card module-card shadow-sm">
                 <div class="card-body text-center p-4">
-
                     <span class="text-muted small">HU-02</span>
-
                     <h4>Gestión de Productos</h4>
-
-                    <p class="text-muted">
-                        Administrar productos, precios,
-                        categorías, imágenes y stock.
-                    </p>
-
-                    <a
-                        href="{{ url_for('products.productsList') }}"
-                        class="btn btn-primary w-100"
-                    >
-                        Acceder
-                    </a>
+                    <p class="text-muted">Administrar productos, categorías, imágenes, precios y stock.</p>
+                    <a href="{{ url_for('products.productsList') }}" class="btn btn-primary w-100">Acceder</a>
                 </div>
             </div>
         </div>
-
         <!-- HU-03 -->
         <div class="col-md-6 col-lg-4">
             <div class="card module-card shadow-sm">
                 <div class="card-body text-center p-4">
-
                     <span class="text-muted small">HU-03</span>
-
                     <h4>Gestión de Clientes</h4>
-
-                    <p class="text-muted">
-                        Registrar, consultar, modificar
-                        y eliminar clientes.
-                    </p>
-
-                    <a
-                        href="{{ url_for('customers.customersView') }}"
-                        class="btn btn-primary w-100"
-                    >
-                        Acceder
-                    </a>
+                    <p class="text-muted">Registrar, consultar, editar y eliminar clientes.</p>
+                    <a href="{{ url_for('customers.customersView') }}" class="btn btn-primary w-100">Acceder</a>
                 </div>
             </div>
         </div>
-
         <!-- HU-04 -->
         <div class="col-md-6 col-lg-4">
             <div class="card module-card shadow-sm">
                 <div class="card-body text-center p-4">
-
                     <span class="text-muted small">HU-04</span>
-
                     <h4>Gestión de Empleados</h4>
-
-                    <p class="text-muted">
-                        Administrar el personal,
-                        sus cargos e información.
-                    </p>
-
-                    <a
-                        href="{{ url_for('employees.employeesView') }}"
-                        class="btn btn-primary w-100"
-                    >
-                        Acceder
-                    </a>
+                    <p class="text-muted">Administrar el personal y su información.</p>
+                    <a href="{{ url_for('employees.employeesView') }}" class="btn btn-primary w-100">Acceder</a>
                 </div>
             </div>
         </div>
-
-        <!-- HU-06 -->
-        <div class="col-md-6 col-lg-4"><div class="card module-card shadow-sm"><div class="card-body text-center p-4"><span class="text-muted small">HU-06</span><h4>Gestión de Inventario</h4><p class="text-muted">Registrar reposiciones, ajustes y movimientos de stock.</p><a href="{{ url_for('inventory.inventory_view') }}" class="btn btn-primary w-100">Acceder</a></div></div></div>
-        <!-- HU-07 -->
-        <div class="col-md-6 col-lg-4"><div class="card module-card shadow-sm"><div class="card-body text-center p-4"><span class="text-muted small">HU-07</span><h4>Gestión de Proveedores</h4><p class="text-muted">Administrar la información de proveedores.</p><a href="{{ url_for('suppliers.list_suppliers') }}" class="btn btn-primary w-100">Acceder</a></div></div></div>
-
         <!-- HU-05 -->
         <div class="col-md-6 col-lg-4">
             <div class="card module-card shadow-sm">
                 <div class="card-body text-center p-4">
-
                     <span class="text-muted small">HU-05</span>
-
                     <h4>Gestión de Ventas</h4>
-
-                    <p class="text-muted">
-                        Registrar ventas, consultar
-                        historial y controlar stock.
-                    </p>
-
-                    <a
-                        href="{{ url_for('sales.salesView') }}"
-                        class="btn btn-success w-100"
-                    >
-                        Acceder
-                    </a>
+                    <p class="text-muted">Registrar ventas, consultar historial y controlar stock.</p>
+                    <a href="{{ url_for('sales.salesView') }}" class="btn btn-primary w-100">Acceder</a>
                 </div>
             </div>
         </div>
-
+        <!-- HU-06 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card module-card shadow-sm">
+                <div class="card-body text-center p-4">
+                    <span class="text-muted small">HU-06</span>
+                    <h4>Gestión de Inventario</h4>
+                    <p class="text-muted">Registrar reposiciones, ajustes y movimientos de stock.</p>
+                    <a href="{{ url_for('inventory.inventory_view') }}" class="btn btn-primary w-100">Acceder</a>
+                </div>
+            </div>
+        </div>
+        <!-- HU-07 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card module-card shadow-sm">
+                <div class="card-body text-center p-4">
+                    <span class="text-muted small">HU-07</span>
+                    <h4>Gestión de Proveedores</h4>
+                    <p class="text-muted">Administrar la información de proveedores.</p>
+                    <a href="{{ url_for('suppliers.list_suppliers') }}" class="btn btn-primary w-100">Acceder</a>
+                </div>
+            </div>
+        </div>
         <!-- HU-08 -->
-        <div class="col-md-6 col-lg-4"><div class="card module-card shadow-sm"><div class="card-body text-center p-4"><span class="text-muted small">HU-08</span><h4>Reportes de Ventas</h4><p class="text-muted">Ingresos, productos más vendidos y ventas por período.</p><a href="{{ url_for('reports.reports_view') }}" class="btn btn-primary w-100">Acceder</a></div></div></div>
+        <div class="col-md-6 col-lg-4">
+            <div class="card module-card shadow-sm">
+                <div class="card-body text-center p-4">
+                    <span class="text-muted small">HU-08</span>
+                    <h4>Reportes de Ventas</h4>
+                    <p class="text-muted">Ingresos, productos más vendidos y ventas por período.</p>
+                    <a href="{{ url_for('reports.reports_view') }}" class="btn btn-primary w-100">Acceder</a>
+                </div>
+            </div>
+        </div>
         <!-- HU-09 -->
-        <div class="col-md-6 col-lg-4"><div class="card module-card shadow-sm"><div class="card-body text-center p-4"><span class="text-muted small">HU-09</span><h4>Alertas de Stock Bajo</h4><p class="text-muted">Productos con existencias bajas o agotadas.</p><a href="{{ url_for('stock_alerts.alerts_view') }}" class="btn btn-primary w-100">Acceder</a></div></div></div>
-
+        <div class="col-md-6 col-lg-4">
+            <div class="card module-card shadow-sm">
+                <div class="card-body text-center p-4">
+                    <span class="text-muted small">HU-09</span>
+                    <h4>Alertas de Stock Bajo</h4>
+                    <p class="text-muted">Productos con existencias bajas o agotadas.</p>
+                    <a href="{{ url_for('stock_alerts.alerts_view') }}" class="btn btn-primary w-100">Acceder</a>
+                </div>
+            </div>
+        </div>
+        <!-- HU-10 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card module-card shadow-sm">
+                <div class="card-body text-center p-4">
+                    <span class="text-muted small">HU-10</span>
+                    <h4>Horarios de Empleados</h4>
+                    <p class="text-muted">Asignar turnos semanales y evitar solapamientos.</p>
+                    <a href="{{ url_for('schedules.index') }}" class="btn btn-primary w-100">Acceder</a>
+                </div>
+            </div>
+        </div>
+        <!-- HU-11 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card module-card shadow-sm">
+                <div class="card-body text-center p-4">
+                    <span class="text-muted small">HU-11</span>
+                    <h4>Gestión de Pedidos</h4>
+                    <p class="text-muted">Registrar pedidos y gestionar su preparación y entrega.</p>
+                    <a href="{{ url_for('orders.index') }}" class="btn btn-primary w-100">Acceder</a>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="text-center mt-5 text-muted">

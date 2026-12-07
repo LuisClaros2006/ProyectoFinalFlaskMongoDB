@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Eliminar horario{% endblock %}
+{% block content %}
+<h1 class="h3">Confirmar eliminación de horario</h1><div class="card card-body"><p>¿Eliminar el turno del <strong>{{ day }}</strong> de {{ schedule.start_time }} a {{ schedule.end_time }}?</p><form method="post"><button type="submit" class="btn btn-danger">Sí, eliminar</button> <a class="btn btn-secondary" href="{{ url_for('schedules.index') }}">Cancelar</a></form></div>
+{% endblock %}

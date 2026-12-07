@@ -15,6 +15,7 @@ employees_bp = Blueprint(
 db = dbConnection()
 employees = db['employees']
 sales = db['sales']
+employee_schedules = db['employee_schedules']
 
 
 # Validar los datos del empleado
@@ -203,6 +204,12 @@ def deleteEmployee(employee_id):
                 'guardan su nombre. Ejecute la migración de nombres '
                 'históricos antes de borrar empleados.'
             )
+        }), 409
+
+    # No dejar horarios huérfanos al eliminar un empleado.
+    if employee_schedules.count_documents({'employee_id': object_id}) > 0:
+        return jsonify({
+            'message': 'No se puede eliminar el empleado: primero elimine sus horarios en HU-10.'
         }), 409
 
     # Eliminación física del documento

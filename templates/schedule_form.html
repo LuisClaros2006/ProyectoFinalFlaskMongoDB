@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Horario de empleado{% endblock %}
+{% block content %}
+<h1 class="h3">{{ 'Editar horario' if editing else 'Registrar horario' }}</h1>
+<form method="post" class="card card-body" style="max-width:650px">
+<label class="form-label" for="employee_id">Empleado *</label><select id="employee_id" name="employee_id" class="form-select mb-3" required><option value="">Seleccionar</option>{% for e in employees %}<option value="{{ e._id }}" {% if values.get('employee_id','') == e._id|string %}selected{% endif %}>{{ e.name }}</option>{% endfor %}</select>
+<label class="form-label" for="weekday">Día de semana *</label><select id="weekday" name="weekday" class="form-select mb-3" required><option value="">Seleccionar</option>{% for value,name in days %}<option value="{{ value }}" {% if values.get('weekday','') == value|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+<div class="row"><div class="col"><label class="form-label" for="start_time">Entrada *</label><input type="time" id="start_time" name="start_time" class="form-control mb-3" required value="{{ values.get('start_time','') }}"></div><div class="col"><label class="form-label" for="end_time">Salida *</label><input type="time" id="end_time" name="end_time" class="form-control mb-3" required value="{{ values.get('end_time','') }}"></div></div>
+<div><button type="submit" class="btn btn-success">Guardar</button> <a class="btn btn-outline-secondary" href="{{ url_for('schedules.index') }}">Cancelar</a></div></form>
+{% endblock %}
