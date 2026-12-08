@@ -90,4 +90,4 @@ https://trello.com/b/t4vgbC2a/proyecto-final-flask-mongodb
 
 **Video de presentación del Sprint Final:**
 
-[[Pegar aquí el enlace de YouTube]](https://youtu.be/kzTmsiz5KTc)
+https://youtu.be/kzTmsiz5KTc
